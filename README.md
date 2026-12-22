@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Arab World Bizz: Option B (premium front end)
 
 A separate, from-scratch front end for the client to compare with Option A. Astro, plain CSS, three.js (loaded only when needed). No backend, database or paid service required.
@@ -78,3 +79,6 @@ Skip link, keyboard-friendly tabs and estimator, visible focus, labelled form er
 
 - Journey: `src/components/Journey.astro`, content from `journey` in `src/data/services.js`. Stages enter from both sides, the line draws, numbers and markers appear in sequence. Hover (desktop) or tap (touch) a stage for its card. Reduced motion skips the entrance.
 - Tours & Travel button: `src/components/Header.astro`, frames from `src/data/travel-slides.js`. Photographs crossfade inside the button on hover or focus. On phones they play while the menu is open and a tap opens the page.
+=======
+# Arab-world
+>>>>>>> 8ee66bc375260aaf4534ccd71c1ca218728e6c8d

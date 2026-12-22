@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Estimator from '../components/Estimator.astro';
+---
+
+<Base title="Business cost estimator" description="Pick your services, answer a few questions and see an illustrative cost breakdown. A demo estimate, not an official quotation.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Cost estimator</p>
+      <h1>Estimate the cost of your UAE business needs</h1>
+      <p class="lead">Select your services, answer a few questions and see an illustrative breakdown with assumptions and next steps. Contact details are only asked for at the end.</p>
+    </div>
+  </section>
+  <section class="section est-page">
+    <div class="container"><Estimator /></div>
+  </section>
+</Base>
+
+<style>
+  .est-page { padding-top: clamp(96px, 11vw, 140px) !important; }
+</style>

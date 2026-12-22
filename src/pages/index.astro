@@ -1,0 +1,325 @@
+---
+import Base from '../layouts/Base.astro';
+import SceneCanvas from '../components/SceneCanvas.astro';
+import Icon from '../components/Icon.astro';
+import Journey from '../components/Journey.astro';
+import CtaBand from '../components/CtaBand.astro';
+import ImageSlot from '../components/ImageSlot.astro';
+import TravelFrames from '../components/TravelFrames.astro';
+import { site, whatsappLink } from '../data/site.js';
+import { stages, allServices, audiences } from '../data/services.js';
+---
+
+<Base>
+  <!-- ───────── Hero ───────── -->
+  <section class="hero" aria-labelledby="hero-title">
+    <SceneCanvas variant="skyline" switchable />
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <p class="eyebrow hero__eyebrow">{site.name} · {site.location}</p>
+        <h1 id="hero-title">One partner for setting up and running your business in the UAE.</h1>
+        <p class="hero__lead">Company formation, banking, compliance and workforce planning, handled by one team in Dubai.</p>
+        <p class="hero__note">For international investors and established enterprises.</p>
+        <div class="hero__actions">
+          <a class="btn btn--gold" href="/estimate/">Estimate your costs <Icon name="arrow" class="arrow" size={18} /></a>
+          <a class="btn btn--ghost" href="/services/">Explore services</a>
+        </div>
+      </div>
+      <a class="hero__scroll" href="#services" aria-label="Scroll to services"><span></span></a>
+    </div>
+  </section>
+
+  <!-- ───────── Services overview ───────── -->
+  <section class="section" id="services">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Our services</p>
+        <h2>Everything a UAE business needs, under one roof</h2>
+        <p>Choose an area to see what we do, then get an illustrative estimate for any service.</p>
+      </div>
+
+      <div class="tabs" data-tabs data-reveal>
+        <div class="tabs__list" role="tablist" aria-label="Service areas">
+          {stages.map((s, i) => (
+            <button role="tab" type="button" id={`tab-${s.id}`} aria-controls={`panel-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'}>
+              <span class="tabs__n">{String(i + 1).padStart(2, '0')}</span>
+              <span>{s.title}</span>
+            </button>
+          ))}
+        </div>
+        <div class="tabs__panels">
+          {stages.map((s) => (
+            <div class="panel" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} tabindex="0">
+              <p class="panel__intro">{s.intro}</p>
+              <div class="panel__grid">
+                {s.items.map((it) => (
+                  <article class="svc" data-tilt>
+                    <span class="svc__icon"><Icon name={it.icon} size={30} /></span>
+                    <h3>{it.name}</h3>
+                    <p>{it.text}</p>
+                    <div class="svc__links">
+                      <a class="link" href={`/estimate/?service=${it.id}`}>Get an estimate</a>
+                      <a href={`/services/#${it.id}`} aria-label={`Read more about ${it.name}`}><Icon name="arrow" size={20} /></a>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── Why Arab World Bizz ───────── -->
+  <section class="section why">
+    <div class="container why__grid">
+      <div class="why__lead" data-reveal>
+        <p class="eyebrow">Why {site.name}</p>
+        <h2>From incorporation to sustainable growth</h2>
+        <p>We turn complicated administrative hurdles into streamlined business pathways, and manage the complexity of compliance and structuring so you can focus on your core business.</p>
+        <dl class="why__stats">
+          <div><dt>Service areas</dt><dd><span data-count={stages.length}>{stages.length}</span></dd></div>
+          <div><dt>Services</dt><dd><span data-count={allServices.length}>{allServices.length}</span></dd></div>
+          <div><dt>Stage journey</dt><dd><span data-count="6">6</span></dd></div>
+          <div><dt>Team, based in Dubai</dt><dd><span data-count="1">1</span></dd></div>
+        </dl>
+      </div>
+      <div class="why__side">
+      <ImageSlot name="dubai-business" label="Dubai business district, wide daytime view" ratio="16 / 9" class="why__img" />
+      <ul class="why__list">
+        {audiences.map((a, i) => (
+          <li data-reveal style={`--d:${i * 90}ms`}>
+            <span class="why__mark">{String(i + 1).padStart(2, '0')}</span>
+            <div><h3>{a.title}</h3><p>{a.text}</p></div>
+          </li>
+        ))}
+        <li data-reveal style="--d:270ms">
+          <span class="why__mark">04</span>
+          <div><h3>Everything in one place</h3><p>Essential corporate services brought together under one roof, so you work with one team instead of many.</p></div>
+        </li>
+      </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── Journey ───────── -->
+  <section class="journey-band" id="journey" aria-labelledby="journey-title">
+    <div class="container">
+      <div class="journey-band__head" data-reveal>
+        <p class="eyebrow">Your business journey</p>
+        <h2 id="journey-title">From Your First Idea to a Business That Runs</h2>
+        <p>Six stages, one team beside you. Each stage links to the services that support it.</p>
+      </div>
+      <Journey />
+    </div>
+  </section>
+
+  <!-- ───────── Tours & Travel division ───────── -->
+  {site.showTravel && (
+    <section class="travel" aria-labelledby="travel-title">
+      <div class="container travel__grid">
+        <div class="travel__panel" data-reveal data-travel-panel>
+          <TravelFrames />
+          <span class="travel__shade" aria-hidden="true"></span>
+          <span class="travel__flag" aria-hidden="true"></span>
+          <div class="travel__badge"><Icon name="plane" size={26} /><span>Tours &amp; Travel</span></div>
+          <p class="travel__cap" data-caption aria-hidden="true">Discover Dubai</p>
+        </div>
+        <div class="travel__copy" data-reveal style="--d:120ms">
+          <p class="eyebrow">A separate division</p>
+          <h2 id="travel-title">Tours &amp; Travel</h2>
+          <p class="travel__lead">Travel planning from the same Dubai team, with a calm, corporate approach for businesses and visitors.</p>
+          <p class="travel__note"><strong>Concept preview.</strong> Services and destinations will be confirmed with the team.</p>
+          <a class="btn btn--primary" href="/tours-travel/">Explore Tours &amp; Travel <Icon name="arrow" class="arrow" size={18} /></a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- ───────── Estimator teaser ───────── -->
+  <section class="est-teaser">
+    <div class="container est-teaser__grid">
+      <div data-reveal>
+        <p class="eyebrow">Cost estimator</p>
+        <h2>See an illustrative estimate in two minutes</h2>
+        <p>Pick your services, answer a few short questions and get a demo cost breakdown with assumptions and recommended next steps. Your details are only asked for at the end.</p>
+        <p class="est-teaser__note">Demo estimate. Not an official quotation.</p>
+        <a class="btn btn--gold" href="/estimate/">Start the estimator <Icon name="arrow" class="arrow" size={18} /></a>
+      </div>
+      <div class="mock" aria-hidden="true" data-reveal style="--d:120ms">
+        <div class="mock__bar"><i></i><i></i><i></i></div>
+        <div class="mock__body">
+          <span class="mock__tag">DEMO ESTIMATE</span>
+          <div class="mock__big"></div><div class="mock__big mock__big--s"></div>
+          <div class="mock__row"><i style="--w:78%"></i></div>
+          <div class="mock__row"><i style="--w:54%"></i></div>
+          <div class="mock__row"><i style="--w:36%"></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── Sample testimonials (clearly labelled) ───────── -->
+  {site.showSampleTestimonials && (
+    <section class="section samples" aria-labelledby="samples-title">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Client feedback</p>
+          <h2 id="samples-title">Space for real client words</h2>
+          <p class="samples__flag"><strong>Sample layout only.</strong> These are placeholders showing how testimonials will look. They are not real clients and will be replaced with genuine, approved feedback.</p>
+        </div>
+        <div class="samples__grid">
+          {[1, 2, 3].map((n) => (
+            <figure class="sample" data-reveal style={`--d:${n * 80}ms`}>
+              <span class="sample__badge">SAMPLE — NOT A REAL TESTIMONIAL</span>
+              <blockquote>“Placeholder text. A real client’s approved words about working with the team will appear here.”</blockquote>
+              <figcaption>Client name, role · Company</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBand />
+</Base>
+
+<script>
+  // Homepage Tours & Travel panel: frames crossfade slowly while the panel is on screen.
+  const panel = document.querySelector('[data-travel-panel]');
+  if (panel) {
+    const frames = [...panel.querySelectorAll('[data-frame]')];
+    const cap = panel.querySelector('[data-caption]');
+    const de = document.documentElement;
+    const reduced = () => de.dataset.motion === 'reduced' || (de.dataset.motion !== 'full' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let i = 0, timer = 0;
+    const show = (n) => { frames[i].classList.remove('is-on'); i = (n + frames.length) % frames.length; frames[i].classList.add('is-on'); cap.textContent = frames[i].dataset.caption; };
+    const stop = () => { clearInterval(timer); timer = 0; panel.dataset.playing = 'false'; };
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !reduced() && !timer) { panel.dataset.playing = 'true'; timer = setInterval(() => show(i + 1), 4600); }
+      else if (!e.isIntersecting) stop();
+    }, { threshold: 0.4 }).observe(panel);
+  }
+</script>
+
+<style>
+  /* Hero */
+  .hero { position: relative; overflow: hidden; isolation: isolate; background: radial-gradient(1000px 600px at 78% 40%, var(--hero-bg-2), transparent 70%), var(--hero-bg); color: var(--hero-ink); min-height: min(820px, calc(100svh - 76px)); display: grid; align-items: center; }
+  .hero :global(.scene) { z-index: 0; }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, var(--hero-bg) 0%, color-mix(in srgb, var(--hero-bg) 82%, transparent) 34%, transparent 66%); }
+  .hero__inner { position: relative; z-index: 2; padding-block: clamp(56px, 8vw, 110px); pointer-events: none; }
+  .hero__copy { max-width: 760px; pointer-events: auto; }
+  .hero__eyebrow { color: var(--accent-300); margin-bottom: 22px; }
+  .hero h1 { font-size: clamp(2.7rem, 5.8vw, 5.2rem); font-weight: 420; line-height: 1; letter-spacing: -0.028em; }
+  .hero__lead { margin-top: 26px; font-size: clamp(1.1rem, 1.6vw, 1.3rem); color: var(--hero-muted); max-width: 48ch; }
+  .hero__note { margin-top: 14px; font-size: 0.92rem; letter-spacing: 0.04em; color: var(--hero-muted); opacity: 0.85; }
+  .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+  .hero .btn--ghost { color: var(--hero-ink); }
+  .hero__scroll { position: absolute; inset-inline-start: var(--gutter); bottom: 22px; width: 24px; height: 44px; border: 1.5px solid var(--accent); border-radius: 14px; pointer-events: auto; opacity: 0.8; }
+  .hero__scroll span { position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; background: var(--accent); border-radius: 2px; animation: scrolldot 1.8s ease-in-out infinite; }
+  @keyframes scrolldot { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
+  @media (max-width: 800px) {
+    .hero { min-height: auto; }
+    .hero :global(.scene) { opacity: 0.55; }
+    .hero__scroll { display: none; }
+  }
+
+  /* Services tabs */
+  .tabs { margin-top: 40px; display: grid; gap: 32px; }
+  .tabs__list { display: flex; flex-direction: column; gap: 4px; }
+  .tabs__list button { display: flex; align-items: center; gap: 14px; text-align: start; padding: 16px 18px; border: 0; border-inline-start: 3px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-weight: 650; cursor: pointer; transition: color 0.2s, background-color 0.2s, border-color 0.2s; }
+  .tabs__list button:hover { color: var(--ink); background: var(--surface-2); }
+  .tabs__list button[aria-selected='true'] { color: var(--ink); border-inline-start-color: var(--accent); background: var(--surface); box-shadow: 0 1px 0 var(--line), 0 0 0 1px var(--line); }
+  .tabs__n { font-family: var(--font-display); color: var(--accent-ink); font-size: 1.15rem; }
+  .panel { outline-offset: 6px; }
+  .panel[hidden] { display: none; }
+  .panel__intro { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.15; max-width: 28ch; margin-bottom: 28px; }
+  .panel__grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .svc { display: flex; flex-direction: column; gap: 14px; padding: 32px 30px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 30px rgba(17, 23, 37, 0.07); }
+  .svc h3 { font-size: clamp(1.7rem, 2.4vw, 2.1rem); line-height: 1.05; }
+  .svc p { color: var(--muted); font-size: 0.97rem; flex: 1; }
+  .svc__icon { display: grid; place-items: center; width: 56px; height: 56px; color: var(--accent-ink); background: var(--surface-2); box-shadow: inset 0 2px 5px rgba(17, 23, 37, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.8); }
+  .svc__links { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .svc__links a:not(.link) { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); transition: background-color 0.2s, border-color 0.2s; }
+  .svc__links a:not(.link):hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  @media (min-width: 980px) {
+    .tabs { grid-template-columns: 300px 1fr; gap: 56px; }
+    /* Without JavaScript the panels simply stack; with it, only the chosen one shows. */
+    .panel { padding-bottom: 8px; }
+  }
+  /* No-JS: every panel visible with its title */
+  :global(html:not(.js)) .tabs__list { display: none; }
+  :global(html:not(.js)) .tabs__panels { display: grid; gap: 48px; }
+
+  /* Why */
+  .why { background: var(--surface-2); padding-bottom: clamp(48px, 6vw, 80px); }
+  .why__grid { display: grid; gap: 56px; }
+  @media (min-width: 960px) { .why__grid { grid-template-columns: 1.05fr 1fr; gap: 96px; align-items: start; } }
+  .why__lead h2 { font-size: clamp(2.5rem, 5.2vw, 4.4rem); line-height: 1; margin: 18px 0; max-width: 14ch; }
+  .why__side { display: grid; gap: 28px; }
+  .why__img { box-shadow: 0 18px 40px rgba(17, 23, 37, 0.16); }
+  .why__lead > p { color: var(--muted); max-width: 50ch; font-size: 1.08rem; }
+  .why__stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; margin: 40px 0 0; background: var(--line); border: 1px solid var(--line); }
+  .why__stats div { background: var(--surface); padding: 22px 20px; display: flex; flex-direction: column-reverse; gap: 4px; }
+  .why__stats dt { font-size: 0.84rem; color: var(--muted); font-weight: 650; }
+  .why__stats dd { margin: 0; font-family: var(--font-display); font-size: clamp(3rem, 5vw, 4.4rem); line-height: 1; color: var(--accent-ink); font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(17, 23, 37, 0.2); }
+  .why__list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .why__list li { display: grid; grid-template-columns: 56px 1fr; gap: 20px; padding-block: 22px; border-top: 1px solid var(--line); }
+  .why__list li:last-child { border-bottom: 1px solid var(--line); }
+  .why__mark { font-family: var(--font-display); font-size: 1.6rem; color: var(--accent-ink); }
+  .why__list h3 { font-size: 1.5rem; margin-bottom: 8px; }
+  .why__list p { color: var(--muted); }
+
+  /* Journey band: dark, concrete-textured, sits directly after the previous section */
+  .journey-band { position: relative; background: var(--band-bg); color: var(--band-ink); padding-block: clamp(48px, 6vw, 84px) clamp(40px, 5vw, 72px); overflow: hidden; isolation: isolate; }
+  .journey-band::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(900px 420px at 15% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%), radial-gradient(700px 400px at 100% 100%, var(--hero-bg-2), transparent 70%); }
+  .journey-band::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: var(--tex-concrete); background-size: 360px; opacity: 0.22; mix-blend-mode: soft-light; }
+  .journey-band__head { display: grid; gap: 14px; max-width: 900px; margin-bottom: clamp(18px, 3vw, 36px); }
+  .journey-band__head .eyebrow { color: var(--accent-300); }
+  .journey-band__head h2 { font-size: clamp(2.7rem, 6.2vw, 5.4rem); line-height: 0.98; max-width: 17ch; }
+  .journey-band__head p { color: rgba(255, 255, 255, 0.78); font-size: 1.15rem; max-width: 50ch; }
+
+  /* Tours & Travel division */
+  .travel { padding-block: clamp(48px, 6vw, 88px); }
+  .travel__grid { display: grid; gap: 36px; align-items: center; }
+  @media (min-width: 900px) { .travel__grid { grid-template-columns: 1.25fr 1fr; gap: 72px; } }
+  .travel__panel { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 10; background: linear-gradient(100deg, #0d5a3a, #17382f 46%, #12182a); clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px); box-shadow: 0 30px 60px rgba(17, 23, 37, 0.25); }
+  .travel__shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(0deg, rgba(8, 14, 22, 0.82) 0%, rgba(8, 14, 22, 0.1) 55%); }
+  .travel__flag { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .travel__flag::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 12px; background: #c8102e; }
+  .travel__flag::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 6px; background: linear-gradient(90deg, #00732f 0 34%, #fff 34% 67%, #111 67%); }
+  .travel__badge { position: absolute; z-index: 3; inset-inline-start: clamp(22px, 3vw, 40px); bottom: clamp(36px, 4vw, 56px); display: flex; align-items: center; gap: 14px; color: #fff; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; font-size: clamp(0.9rem, 1.4vw, 1.15rem); }
+  .travel__badge svg { color: var(--accent-300); }
+  .travel__cap { position: absolute; z-index: 3; inset-inline-start: clamp(22px, 3vw, 40px); bottom: clamp(16px, 2vw, 26px); color: rgba(255, 255, 255, 0.85); font-size: 0.86rem; letter-spacing: 0.04em; }
+  .travel__copy { display: grid; gap: 18px; justify-items: start; }
+  .travel__copy h2 { font-size: clamp(2.8rem, 6vw, 5rem); line-height: 0.98; }
+  .travel__lead { color: var(--muted); font-size: 1.15rem; max-width: 40ch; }
+  .travel__note { padding: 12px 16px; border-inline-start: 4px solid var(--accent); background: var(--accent-100); color: var(--ink); font-size: 0.94rem; max-width: 44ch; }
+
+  /* Estimator teaser */
+  .est-teaser { background: var(--surface-2); color: var(--ink); padding-block: clamp(56px, 7vw, 96px); position: relative; overflow: hidden; }
+    .est-teaser__grid { display: grid; gap: 48px; align-items: center; position: relative; }
+  @media (min-width: 900px) { .est-teaser__grid { grid-template-columns: 1fr 1fr; gap: 88px; } }
+  .est-teaser h2 { font-size: clamp(2.5rem, 5.2vw, 4.4rem); line-height: 1; margin: 18px 0; max-width: 14ch; }
+  .est-teaser p { color: var(--muted); max-width: 48ch; }
+  .est-teaser__note { margin: 18px 0 28px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink) !important; }
+  .mock { background: var(--navy-950); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: 0 40px 80px rgba(0, 0, 0, 0.35); transform: perspective(1200px) rotateY(-9deg) rotateX(3deg); }
+  .mock__bar { display: flex; gap: 6px; padding: 12px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+  .mock__bar i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.25); }
+  .mock__body { padding: 26px; display: grid; gap: 14px; }
+  .mock__tag { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.14em; color: var(--accent-300); border: 1px solid var(--accent); padding: 4px 8px; justify-self: start; }
+  .mock__big { height: 30px; width: 70%; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent)); }
+  .mock__big--s { width: 44%; height: 14px; opacity: 0.6; }
+  .mock__row { height: 8px; background: rgba(255, 255, 255, 0.1); }
+  .mock__row i { display: block; height: 100%; width: var(--w); background: linear-gradient(90deg, var(--navy-700), var(--brand-cyan)); }
+  @media (max-width: 899px) { .mock { transform: none; } }
+
+  /* Samples */
+  .samples__flag { padding: 12px 16px; border-inline-start: 4px solid var(--accent); background: var(--accent-100); color: var(--ink); max-width: 64ch; font-size: 0.95rem; }
+  .samples__grid { display: grid; gap: 18px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .sample { margin: 0; padding: 26px; background: var(--surface); border: 1px dashed var(--line); display: grid; gap: 16px; align-content: start; }
+  .sample__badge { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.12em; color: var(--accent-ink); }
+  .sample blockquote { margin: 0; font-family: var(--font-display); font-size: 1.25rem; line-height: 1.35; color: var(--muted); }
+  .sample figcaption { font-size: 0.88rem; color: var(--muted); }
+</style>

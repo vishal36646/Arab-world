@@ -1,0 +1,157 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import TravelFrames from './TravelFrames.astro';
+import { nav, site, whatsappLink } from '../data/site.js';
+
+const mainNav = nav.filter((n) => n.href !== '/tours-travel/');
+
+const path = Astro.url.pathname;
+const isCurrent = (href) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="site-header" data-open="false">
+  <div class="container site-header__bar">
+    <a href="/" class="site-header__brand" aria-label="Arab World Bizz, home"><Logo /></a>
+
+    <button class="site-header__toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
+      <span class="sr-only">Menu</span>
+      <span class="site-header__bars" aria-hidden="true"></span>
+    </button>
+
+    <nav id="primary-nav" class="site-header__nav" aria-label="Main">
+      <ul>
+        {mainNav.map((item) => (
+          <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+      <div class="site-header__cta">
+        {site.showTravel && (
+          <a class="tt" href="/tours-travel/" data-tt aria-current={isCurrent('/tours-travel/') ? 'page' : undefined}>
+            <TravelFrames />
+            <span class="tt__shade" aria-hidden="true"></span>
+            <span class="tt__flag" aria-hidden="true"></span>
+            <span class="tt__label">
+              <Icon name="plane" size={22} class="tt__plane" />
+              <span class="tt__text"><strong>Tours &amp; Travel</strong><small data-caption>Discover Dubai</small></span>
+            </span>
+            <Icon name="arrow" size={18} class="tt__arrow" />
+          </a>
+        )}
+        <a class="btn btn--wa btn--sm" href={whatsappLink()} target="_blank" rel="noopener">
+          <Icon name="chat" size={18} /> Chat on WhatsApp
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Tours & Travel button: photographs crossfade slowly INSIDE the button while it is hovered or focused.
+  // On touch screens there is no hover, so the frames play while the button is on screen (menu open) and a tap goes to the page.
+  const tt = document.querySelector('[data-tt]');
+  if (tt) {
+    const frames = [...tt.querySelectorAll('[data-frame]')];
+    const cap = tt.querySelector('[data-caption]');
+    const touch = window.matchMedia('(hover: none)');
+    const reduced = () => document.documentElement.dataset.motion === 'reduced' || (document.documentElement.dataset.motion !== 'full' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let i = 0, timer = 0;
+    const show = (n) => {
+      frames[i].classList.remove('is-on'); i = (n + frames.length) % frames.length; frames[i].classList.add('is-on');
+      cap.textContent = frames[i].dataset.caption;
+    };
+    const play = () => { if (reduced() || timer) return; tt.dataset.playing = 'true'; show(i + 1); timer = setInterval(() => show(i + 1), 3600); };
+    const stop = () => { clearInterval(timer); timer = 0; tt.dataset.playing = 'false'; };
+    tt.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(); });
+    tt.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') stop(); });
+    tt.addEventListener('focus', () => { if (!touch.matches) play(); });
+    tt.addEventListener('blur', stop);
+    if (touch.matches) {
+      const header = document.querySelector('.site-header');
+      new MutationObserver(() => (header.dataset.open === 'true' ? play() : stop())).observe(header, { attributes: true, attributeFilter: ['data-open'] });
+    }
+  }
+</script>
+
+<style>
+  .site-header__cta { display: flex; align-items: center; gap: 12px; }
+  .tt {
+    position: relative; isolation: isolate; overflow: hidden; display: block; width: 258px; height: 60px; color: #fff; text-decoration: none;
+    background: linear-gradient(100deg, #0d5a3a 0%, #17382f 46%, #12182a 100%);
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    transition: transform 0.4s var(--ease), filter 0.4s var(--ease), width 0.5s var(--ease);
+  }
+  .tt:hover, .tt:focus-visible { transform: translateY(-1px); filter: saturate(1.15) brightness(1.06); }
+  /* legibility scrim so the label always reads over any photograph */
+  .tt__shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(8, 14, 22, 0.78) 0%, rgba(8, 14, 22, 0.42) 55%, rgba(8, 14, 22, 0.05) 100%); }
+  /* restrained UAE-flag cue: a red hoist edge and a thin green, white and black base line */
+  .tt__flag { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+  .tt__flag::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 7px; background: #c8102e; }
+  .tt__flag::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #00732f 0 34%, #ffffff 34% 67%, #111 67% 100%); opacity: 0.9; }
+  .tt__label { position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; height: 100%; padding-inline: 22px 44px; }
+  :global(.tt__plane) { flex: none; width: 24px; height: 24px; color: var(--accent-300); transition: transform 0.6s var(--ease); }
+  .tt:hover :global(.tt__plane), .tt:focus-visible :global(.tt__plane) { transform: translate(4px, -3px) rotate(6deg); }
+  .tt__text { display: grid; gap: 1px; line-height: 1.15; }
+  .tt__text strong { font-size: 0.95rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); white-space: nowrap; }
+  .tt__text small { font-size: 0.72rem; letter-spacing: 0.04em; color: rgba(255, 255, 255, 0.82); white-space: nowrap; }
+  .tt :global(.tt__arrow) { position: absolute; z-index: 3; inset-inline-end: 14px; top: 50%; margin-top: -9px; opacity: 0.8; transition: transform 0.4s var(--ease), opacity 0.3s; }
+  .tt:hover :global(.tt__arrow), .tt:focus-visible :global(.tt__arrow) { transform: translateX(4px); opacity: 1; }
+  .tt[aria-current='page'] { box-shadow: inset 0 0 0 2px var(--accent); }
+  .tt:focus-visible { outline: 3px solid var(--accent-300); outline-offset: 3px; }
+
+  .site-header {
+    position: sticky; top: 0; z-index: 60;
+    background: var(--header-bg); color: var(--header-ink);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .site-header.is-stuck { border-bottom-color: color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: 0 8px 30px rgba(3, 8, 24, 0.18); }
+  .site-header__bar { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 24px; }
+  .site-header__brand { display: inline-flex; text-decoration: none; }
+  .site-header__nav { display: flex; align-items: center; gap: 34px; }
+  .site-header__nav ul { display: flex; gap: 30px; margin: 0; padding: 0; list-style: none; }
+  .site-header__nav li a {
+    position: relative; display: inline-block; padding-block: 8px;
+    color: inherit; opacity: 0.82; text-decoration: none; font-weight: 550; font-size: 0.97rem;
+    transition: opacity 0.2s ease;
+  }
+  .site-header__nav li a::after {
+    content: ''; position: absolute; inset-inline: 0; bottom: 2px; height: 2px; background: var(--accent);
+    transform: scaleX(0); transform-origin: left; transition: transform 0.35s var(--ease);
+  }
+  .site-header__nav li a:hover, .site-header__nav li a[aria-current='page'] { opacity: 1; }
+  .site-header__nav li a:hover::after, .site-header__nav li a[aria-current='page']::after { transform: scaleX(1); }
+
+  .site-header__toggle { display: none; width: 46px; height: 46px; border: 0; background: transparent; color: inherit; cursor: pointer; align-items: center; justify-content: center; }
+  .site-header__bars, .site-header__bars::before, .site-header__bars::after {
+    display: block; width: 22px; height: 2px; background: currentColor; content: ''; position: relative;
+    transition: transform 0.25s ease, background-color 0.25s ease;
+  }
+  .site-header__bars::before { position: absolute; top: -7px; }
+  .site-header__bars::after { position: absolute; top: 7px; }
+  .site-header[data-open='true'] .site-header__bars { background: transparent; }
+  .site-header[data-open='true'] .site-header__bars::before { transform: translateY(7px) rotate(45deg); }
+  .site-header[data-open='true'] .site-header__bars::after { transform: translateY(-7px) rotate(-45deg); }
+
+  @media (max-width: 940px) {
+    .site-header__toggle { display: inline-flex; }
+    .site-header__nav {
+      display: none; position: absolute; inset-inline: 0; top: 100%;
+      flex-direction: column; align-items: stretch; gap: 20px; padding: 8px var(--gutter) 28px;
+      background: var(--hero-bg); color: var(--header-ink); border-bottom: 3px solid var(--accent); max-height: calc(100svh - 76px); overflow-y: auto;
+    }
+    .site-header[data-open='true'] .site-header__nav { display: flex; }
+    .site-header__nav ul { flex-direction: column; gap: 0; }
+    .site-header__cta { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; }
+    .tt { width: 100%; height: 64px; }
+    .tt__label { padding-inline: 18px 30px; gap: 9px; }
+    .tt__text strong { font-size: 0.74rem; letter-spacing: 0.1em; }
+    .tt :global(.tt__arrow) { display: none; }
+    .site-header__cta .btn { width: 100%; height: 64px; padding-inline: 10px; }
+    .site-header__nav li a { display: block; padding-block: 15px; font-size: 1.12rem; border-bottom: 1px solid rgba(127, 140, 175, 0.25); opacity: 1; }
+    .site-header__nav li a::after { display: none; }
+    .site-header__nav li a[aria-current='page'] { color: var(--accent); }
+  }
+</style>

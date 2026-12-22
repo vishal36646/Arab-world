@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import ImageSlot from '../components/ImageSlot.astro';
+import { stages } from '../data/services.js';
+---
+
+<Base title="Services" description="Corporate formation, banking and financial solutions, compliance and regulatory services, and workforce planning for businesses in the UAE.">
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Services</p>
+      <h1>Corporate services, brought together</h1>
+      <p class="lead">Four areas, nine services, one team. Open any service to get an illustrative cost estimate.</p>
+    </div>
+  </section>
+
+  <section class="section dir">
+    <div class="container dir__grid">
+      <nav class="dir__nav" aria-label="Service areas">
+        <ul>
+          {stages.map((s, i) => <li><a href={`#${s.id}`}><span>{String(i + 1).padStart(2, '0')}</span>{s.title}</a></li>)}
+        </ul>
+      </nav>
+      <div class="dir__main">
+        <ImageSlot name="corporate-services" label="Corporate services team reviewing documents" ratio="21 / 9" class="dir__img" />
+        {stages.map((s, i) => (
+          <section class="stage" id={s.id} aria-labelledby={`h-${s.id}`}>
+            <header data-reveal>
+              <span class="stage__n">{String(i + 1).padStart(2, '0')}</span>
+              <h2 id={`h-${s.id}`}>{s.title}</h2>
+              <p>{s.intro}</p>
+            </header>
+            <ul class="stage__list">
+              {s.items.map((it) => (
+                <li class="item" id={it.id} data-reveal>
+                  <span class="item__icon"><Icon name={it.icon} size={32} /></span>
+                  <div class="item__body">
+                    <h3>{it.name}</h3>
+                    <p>{it.text}</p>
+                    <div class="item__links">
+                      <a class="btn btn--primary btn--sm" href={`/estimate/?service=${it.id}`}>Get an estimate <Icon name="arrow" class="arrow" size={16} /></a>
+                      <a class="link" href={`/contact/?need=${encodeURIComponent(it.short)}`}>Enquire about this</a>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand heading="Not sure where to start?" text="Tell us about your business and the team will suggest the right services and order of work." />
+</Base>
+
+<style>
+  .dir__grid { display: grid; gap: 40px; }
+  @media (min-width: 960px) { .dir__grid { grid-template-columns: 260px 1fr; gap: 80px; align-items: start; } }
+  .dir__nav { position: sticky; top: 88px; z-index: 5; }
+  .dir__nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+  .dir__nav a { display: flex; gap: 10px; align-items: baseline; padding: 10px 14px; border: 1px solid var(--line); background: var(--surface); text-decoration: none; font-weight: 650; font-size: 0.9rem; white-space: nowrap; }
+  .dir__nav a span { color: var(--accent-ink); font-family: var(--font-display); }
+  .dir__nav a:hover { border-color: var(--accent); }
+  @media (min-width: 960px) {
+    .dir__nav ul { flex-direction: column; overflow: visible; border-inline-start: 1px solid var(--line); gap: 0; }
+    .dir__nav a { border: 0; background: transparent; white-space: normal; padding: 14px 18px; }
+    .dir__nav a:hover { background: var(--surface-2); }
+  }
+  .dir__img { margin-bottom: clamp(40px, 5vw, 72px); }
+  .stage + .stage { margin-top: clamp(64px, 8vw, 110px); }
+  .stage header { display: grid; gap: 10px; padding-bottom: 26px; border-bottom: 1.5px solid var(--ink); }
+  .stage__n { font-family: var(--font-display); color: var(--accent-ink); font-size: 1.3rem; }
+  .stage h2 { font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: 1; }
+  .stage header p { color: var(--muted); font-size: 1.08rem; max-width: 52ch; }
+  .stage__list { list-style: none; margin: 0; padding: 0; }
+  .item { display: grid; grid-template-columns: 52px 1fr; gap: 24px; padding-block: 34px; border-bottom: 1px solid var(--line); scroll-margin-top: 100px; }
+  .item__icon { color: var(--accent-ink); }
+  .item h3 { font-size: clamp(1.9rem, 3.2vw, 2.8rem); line-height: 1.05; }
+  .item p { margin-top: 10px; color: var(--muted); max-width: 60ch; font-size: 1.05rem; }
+  .item__links { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 22px; }
+  @media (max-width: 520px) { .item { grid-template-columns: 1fr; gap: 12px; } }
+</style>

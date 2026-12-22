@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site, whatsappLink } from '../data/site.js';
+
+// Concept page: Tours & Travel is not confirmed. Set showTravel: false in src/data/site.js to remove it everywhere.
+// The categories below are illustrative and must be confirmed with the client.
+const areas = [
+  { icon: 'briefcase', title: 'Corporate travel', text: 'Business trips planned for teams and executives.' },
+  { icon: 'passport', title: 'Visa guidance', text: 'Help understanding documents needed for a journey.' },
+  { icon: 'hotel', title: 'Stays and transfers', text: 'Accommodation and local arrangements.' },
+  { icon: 'compass', title: 'Tours and experiences', text: 'Curated tours for visitors and groups.' },
+];
+---
+
+<Base title="Tours and travel" description={`Tours and travel from the ${site.name} team in Dubai. Concept preview.`}>
+  <section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Tours and travel</p>
+      <h1>Travel planning from the same Dubai team</h1>
+      <p class="lead">A calm, corporate approach to travel for businesses and visitors.</p>
+    </div>
+  </section>
+
+  <section class="section tt">
+    <div class="container">
+      <p class="notice" role="note"><strong>Concept preview.</strong> The areas below are illustrative. Packages, destinations and offers will be added once the service details are confirmed with {site.name}.</p>
+      <ul class="tt__grid">
+        {areas.map((a, i) => (
+          <li data-reveal style={`--d:${i * 80}ms`}><Icon name={a.icon} size={30} /><h3>{a.title}</h3><p>{a.text}</p><span class="tt__tag">To be confirmed</span></li>
+        ))}
+      </ul>
+      <div class="tt__cta">
+        <h2>Planning a trip?</h2>
+        <p>Message the team or send an enquiry. This is an enquiry route, not an online booking.</p>
+        <div>
+          <a class="btn btn--wa" href={whatsappLink('Hello, I would like to ask about tours and travel.')} target="_blank" rel="noopener"><Icon name="chat" size={18} /> Chat on WhatsApp</a>
+          <a class="btn btn--primary" href="/contact/?need=Tours%20and%20travel">Send an enquiry</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <CtaBand heading="One team, business and travel" text="Ask us about anything from company setup to your next trip." />
+</Base>
+
+<style>
+  .notice { max-width: 66ch; padding: 16px 20px; border-inline-start: 4px solid var(--accent); background: var(--accent-100); color: var(--ink); }
+  .tt__grid { list-style: none; margin: 44px 0 0; padding: 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .tt__grid li { background: var(--surface); padding: 30px; display: grid; gap: 12px; align-content: start; }
+  .tt__grid svg { color: var(--accent-ink); }
+  .tt__grid h3 { font-size: 1.5rem; }
+  .tt__grid p { color: var(--muted); }
+  .tt__tag { justify-self: start; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-ink); border: 1px dashed var(--accent); padding: 3px 8px; }
+  .tt__cta { margin-top: 64px; display: grid; gap: 12px; }
+  .tt__cta h2 { font-size: clamp(1.8rem, 3vw, 2.5rem); }
+  .tt__cta p { color: var(--muted); }
+  .tt__cta div { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+</style>

@@ -1,0 +1,36 @@
+---
+// Closing call-to-action band with a quiet globe scene.
+import SceneCanvas from './SceneCanvas.astro';
+import Icon from './Icon.astro';
+import { whatsappLink } from '../data/site.js';
+const { heading = 'Tell us what you are building', text = 'Share your plans for the UAE and the team will come back with the right next step.', scene = true } = Astro.props;
+---
+
+<section class="cta">
+  {scene && <div class="cta__scene"><SceneCanvas variant="globe" offset={0} /></div>}
+  <div class="container cta__inner">
+    <div data-reveal>
+      <p class="eyebrow">Start the conversation</p>
+      <h2>{heading}</h2>
+      <p class="cta__text">{text}</p>
+      <div class="cta__actions">
+        <a class="btn btn--gold" href="/estimate/">Estimate your costs <Icon name="arrow" class="arrow" size={18} /></a>
+        <a class="btn btn--wa" href={whatsappLink()} target="_blank" rel="noopener"><Icon name="chat" size={18} /> Chat on WhatsApp</a>
+        <a class="btn btn--ghost" href="/contact/">Contact the team</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; overflow: hidden; background: var(--band-bg); color: var(--band-ink); padding-block: clamp(72px, 9vw, 120px); isolation: isolate; }
+  .cta__scene { position: absolute; inset: 0; z-index: -1; opacity: 0.9; }
+  .cta__scene :global(.scene__fallback) { place-items: center end; padding-inline-end: 8%; }
+  .cta .eyebrow { color: var(--accent-300); }
+  .cta h2 { font-size: clamp(2.1rem, 4.6vw, 3.8rem); max-width: 16ch; margin-top: 18px; }
+  .cta__text { margin-top: 18px; max-width: 48ch; color: rgba(255, 255, 255, 0.8); font-size: 1.1rem; }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .cta .btn--ghost { color: #fff; background: rgba(255, 255, 255, 0.14); }
+  .cta .btn--ghost:hover { background: rgba(255, 255, 255, 0.26); }
+  @media (max-width: 640px) { .cta__scene { opacity: 0.45; } .cta__actions .btn { width: 100%; } }
+</style>

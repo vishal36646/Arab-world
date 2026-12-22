@@ -1,0 +1,26 @@
+---
+// The crossfading frames shared by the header button and the homepage panel.
+// Real photographs are used when present in public/travel/, otherwise a tonal placeholder.
+import fs from 'node:fs';
+import nodePath from 'node:path';
+import { travelSlides } from '../data/travel-slides.js';
+const frames = travelSlides.map((s) => ({ ...s, exists: fs.existsSync(nodePath.join(process.cwd(), 'public', 'travel', s.file)) }));
+---
+
+<span class="tf" data-frames aria-hidden="true">
+  {frames.map((f, i) => (
+    <span class:list={['tf__f', { 'is-on': i === 0 }]} data-frame data-caption={f.title} style={f.exists ? undefined : `background:${f.tone}`}>
+      {f.exists && <img src={`/travel/${f.file}`} alt="" loading="lazy" decoding="async" />}
+    </span>
+  ))}
+</span>
+
+<style is:global>
+  .tf { position: absolute; inset: 0; overflow: hidden; }
+  .tf__f { position: absolute; inset: 0; opacity: 0; transition: opacity 1.9s ease; }
+  .tf__f.is-on { opacity: 1; }
+  .tf__f img { width: 100%; height: 100%; object-fit: cover; }
+  [data-playing='true'] .tf__f.is-on { animation: tf-drift 9s ease-out forwards; }
+  @keyframes tf-drift { from { transform: scale(1.02); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
+  :root[data-motion='reduced'] .tf__f.is-on { animation: none !important; }
+</style>

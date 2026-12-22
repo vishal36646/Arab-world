@@ -1,0 +1,38 @@
+---
+// A 3D scene with static artwork behind it. The artwork is what you see until WebGL is ready,
+// and what stays if WebGL is unavailable.
+const { variant = 'skyline', switchable = false, offset } = Astro.props;
+const towers = [[40, 70], [90, 110], [140, 60], [190, 130], [250, 95], [300, 150], [350, 80], [410, 120], [470, 65], [520, 100], [575, 140], [640, 85], [690, 115], [745, 70], [800, 105]];
+---
+
+<div class="scene" data-scene-wrap aria-hidden="true">
+  <div class="scene__fallback">
+    <svg class="fb fb--skyline" viewBox="0 0 840 180" fill="none" style="stroke: var(--accent)" stroke-width="1.2">
+      {towers.map(([x, h]) => <rect x={x} y={170 - h} width="34" height={h} fill="rgba(80,110,200,0.25)" />)}
+      <rect x="610" y="14" width="40" height="156" fill="rgba(80,110,200,0.35)" />
+      <path d="M630 14V2" />
+      <path d="M0 170H840" />
+    </svg>
+    <svg class="fb fb--globe" viewBox="0 0 300 300" fill="none" style="stroke: var(--accent)" stroke-width="1.1">
+      <circle cx="150" cy="150" r="110" fill="rgba(80,110,200,0.12)" />
+      <ellipse cx="150" cy="150" rx="46" ry="110" /><ellipse cx="150" cy="150" rx="86" ry="110" />
+      <path d="M40 150H260M58 100H242M58 200H242" />
+    </svg>
+    <svg class="fb fb--metal" viewBox="0 0 300 220" fill="none" style="stroke: var(--accent)" stroke-width="1.1">
+      <rect x="40" y="150" width="30" height="40" fill="rgba(80,110,200,0.25)" /><rect x="84" y="120" width="30" height="70" fill="rgba(80,110,200,0.25)" />
+      <rect x="128" y="86" width="30" height="104" fill="rgba(80,110,200,0.25)" /><rect x="172" y="50" width="30" height="140" fill="rgba(80,110,200,0.25)" />
+      <circle cx="244" cy="60" r="22" />
+    </svg>
+  </div>
+  <canvas data-scene={variant} data-switchable={switchable ? 'true' : 'false'} data-offset={offset}></canvas>
+</div>
+
+<style>
+  .fb { display: none; }
+  /* Show the fallback that matches the chosen hero visual. */
+  :global(html[data-hero='skyline']) .fb--skyline,
+  :global(html[data-hero='globe']) .fb--globe,
+  :global(html[data-hero='metal']) .fb--metal { display: block; }
+  :global(html:not([data-hero])) .fb--skyline { display: block; }
+  .fb--globe, .fb--metal { max-width: 420px; margin-inline-start: auto; margin-inline-end: 6%; }
+</style>

@@ -1,0 +1,27 @@
+---
+import { site, whatsappLink } from '../data/site.js';
+const year = new Date().getFullYear();
+---
+<footer class="tfoot">
+  <div class="tfoot__flag" aria-hidden="true"></div>
+  <div class="container tfoot__grid">
+    <p class="tfoot__name">{site.name}<br />Tours &amp; Travel</p>
+    <address>
+      {site.phones.map((p) => <a href={`tel:+${p.digits}`}>{p.display}</a>)}
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={whatsappLink('Hello, I would like to ask about tours and travel.')} target="_blank" rel="noopener">WhatsApp</a>
+    </address>
+    <nav aria-label="Travel footer"><a href="#destinations">Destinations</a><a href="#plan">Plan a trip</a><a href="/">Business consultancy</a></nav>
+  </div>
+  <p class="container tfoot__legal">© {year} {site.name}. {site.location}.</p>
+</footer>
+<style>
+  .tfoot { background: #14121a; color: #fff; padding-bottom: 36px; }
+  .tfoot__flag { height: 10px; background: linear-gradient(90deg, #d71920 0 25%, #138a5b 25% 50%, #f4f1e8 50% 75%, #322c36 75%); }
+  .tfoot__grid { display: grid; gap: 36px; padding-block: 64px 36px; }
+  @media (min-width: 800px) { .tfoot__grid { grid-template-columns: 1.6fr 1fr 1fr; } }
+  .tfoot__name { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.05; }
+  address, nav { display: grid; gap: 10px; align-content: start; font-style: normal; }
+  a { color: inherit; text-underline-offset: 5px; }
+  .tfoot__legal { border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: 22px; font-size: 0.86rem; opacity: 0.7; }
+</style>

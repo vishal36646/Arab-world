@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import GlassRing from '../components/GlassRing.astro';
+import Story from '../components/Story.astro';
+import Icon from '../components/Icon.astro';
+import { who, what } from '../data/story.js';
+import { stages } from '../data/services.js';
+import Journey from '../components/Journey.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../data/site.js';
+---
+
+<Base>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__ring"><GlassRing options={{ count: 13, scale: 118, advanced: { bladeWidth: 430 } }} /></div>
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <h1 id="hero-title">One partner for setting up and running <br />your business in the UAE.</h1>
+        <ul class="does" aria-label="What we do">
+          {['Company formation', 'Banking', 'Compliance', 'Workforce planning'].map((t, i) => (
+            <li><a href={`/services/#${stages[i].id}`}><Icon name={['building', 'bank', 'shield', 'users'][i]} size={18} />{t}</a></li>
+          ))}
+        </ul>
+        <p class="hero__lead">Handled by one team in Dubai for international investors and established enterprises.</p>
+        <div class="hero__actions">
+          <a class="btn btn--gold" href="/estimate/">Estimate your costs</a>
+          <a class="btn btn--ghost" href="#story">Explore services</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Story
+    label="Who we help and what we do"
+    anchor="story"
+    skip={{ href: '#journey', label: 'Skip to the six stages' }}
+    groups={[{ label: 'Who we help', chapters: who }, { label: 'What we do', chapters: what }]}
+  />
+
+  <section class="journey-band" id="journey" aria-labelledby="journey-title">
+    <div class="container">
+      <div class="journey-band__head">
+        <h2 id="journey-title">From your first idea to a business that runs</h2>
+        <p>Six stages with one team beside you. Each stage links to the services that support it.</p>
+      </div>
+      <Journey />
+    </div>
+  </section>
+
+  <section class="costs" aria-labelledby="costs-title">
+    <div class="container costs__grid">
+      <h2 id="costs-title" class="fly fly--left">See an illustrative estimate in two minutes</h2>
+      <div class="fly fly--right">
+        <p>Pick your services, answer a few short questions and get a demo cost breakdown with assumptions and recommended next steps. Your details are only asked for at the end.</p>
+        <p class="costs__note">Demo estimate. Not an official quotation.</p>
+        <a class="btn btn--primary" href="/estimate/">Start the estimator</a>
+      </div>
+    </div>
+  </section>
+
+  {site.showTravel && (
+    <section class="door" aria-labelledby="door-title">
+      <a class="door__link flagblend" href="/tours-travel/">
+        <span class="container">
+          <span class="door__title" id="door-title" role="heading" aria-level="2">Tours &amp; Travel</span>
+          <span class="door__text">A separate division: travel planning from the same Dubai team. Concept preview.</span>
+          <span class="door__go">Enter the travel site</span>
+        </span>
+      </a>
+    </section>
+  )}
+
+  <CtaBand />
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; isolation: isolate; background: var(--hero-bg); color: var(--hero-ink); min-height: calc(100svh - 76px); display: grid; align-items: center; }
+  .hero__ring { position: absolute; inset: 0; z-index: 0; }
+  /* shade behind the words so they stay readable over the moving ring */
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 75% 62% at 50% 50%, rgba(17, 27, 47, 0.8), rgba(17, 27, 47, 0.5) 60%, rgba(17, 27, 47, 0.15)); }
+  .hero__inner { position: relative; z-index: 2; padding-block: clamp(36px, 7vh, 96px); pointer-events: none; text-align: center; text-shadow: 0 2px 20px rgba(9, 14, 26, 0.85); }
+  @media (max-width: 700px) { .hero__inner { padding-bottom: 110px; } .hero h1 br { display: none; } }
+  .hero__copy a { pointer-events: auto; text-shadow: none; }
+  .hero h1 { font-size: clamp(2.3rem, min(4.7vw, 10vh), 4.8rem); line-height: 1.08; letter-spacing: -0.022em; text-wrap: balance; }
+  .does { list-style: none; display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: clamp(22px, 4vh, 40px) 0 0; padding: 6px; border-radius: 40px; background: rgba(255, 255, 255, 0.94); text-shadow: none; }
+  .does a { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 99px; color: #111725; font-weight: 600; font-size: 0.95rem; text-decoration: none; transition: background-color 0.3s, color 0.3s; }
+  @media (max-width: 700px) { .does { display: grid; grid-template-columns: auto auto; border-radius: 22px; } .does a { padding: 10px; font-size: 0.85rem; text-align: left; line-height: 1.25; } }
+  .does a:hover, .does a:focus-visible { background: #111725; color: #fff; }
+  .hero__lead { margin: clamp(14px, 2.5vh, 26px) auto 0; font-size: clamp(1rem, 1.5vw, 1.2rem); max-width: 62ch; }
+  .hero__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(18px, 3.5vh, 36px); }
+  .hero .btn--ghost { color: var(--hero-ink); background: rgba(255, 255, 255, 0.16); }
+
+  /* Elements arrive from different directions and assemble as the reader scrolls (no scroll hijacking). */
+  @supports (animation-timeline: view()) {
+    .fly { animation: fly linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .fly--left { --fx: -16vw; --fy: 0px; }
+    .fly--right { --fx: 16vw; --fy: 0px; }
+    .fly--up { --fx: 0px; --fy: 90px; }
+    :global(:root[data-motion='reduced']) .fly { animation: none; }
+  }
+  @keyframes fly { from { translate: var(--fx) var(--fy); } to { translate: 0 0; } }
+
+  .journey-band { position: relative; background: var(--band-bg); color: var(--band-ink); padding-block: clamp(64px, 8vw, 120px) clamp(48px, 6vw, 88px); overflow: hidden; isolation: isolate; }
+  .journey-band::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image: var(--tex-concrete); background-size: 360px; opacity: 0.22; mix-blend-mode: soft-light; }
+  .journey-band__head { display: grid; gap: 18px; margin-bottom: clamp(18px, 3vw, 40px); }
+  .journey-band__head h2 { font-size: clamp(2.7rem, 6.6vw, 6rem); line-height: 0.98; max-width: 16ch; }
+  .journey-band__head p { color: rgba(255, 255, 255, 0.8); font-size: 1.15rem; max-width: 52ch; }
+
+  .costs { background: var(--accent-metal); color: var(--on-accent); padding-block: clamp(72px, 9vw, 130px); overflow: hidden; }
+  .costs__grid { display: grid; gap: 40px; align-items: end; }
+  @media (min-width: 900px) { .costs__grid { grid-template-columns: 1.4fr 1fr; gap: 80px; } }
+  .costs h2 { font-size: clamp(2.8rem, 7vw, 6rem); line-height: 0.98; }
+  .costs p { font-size: 1.12rem; }
+  .costs__note { margin-block: 18px 24px; font-weight: 700; }
+
+  .door__link { display: block; padding-block: clamp(96px, 14vw, 200px); color: #fff; text-decoration: none; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+  .door__link .container { display: grid; gap: 22px; justify-items: start; }
+  .door__title { font-family: var(--font-display); font-size: clamp(3.4rem, 11vw, 10rem); line-height: 0.95; }
+  .door__text { font-size: 1.2rem; max-width: 40ch; }
+  .door__go { padding: 15px 28px; background: #fff; color: #14121a; text-shadow: none; font-weight: 700; transition: padding 0.4s var(--ease); }
+  .door__link:hover .door__go, .door__link:focus-visible .door__go { padding-inline: 48px; }
+</style>

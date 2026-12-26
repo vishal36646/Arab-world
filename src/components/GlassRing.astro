@@ -1,0 +1,36 @@
+---
+// The one focal piece. Every control of the ring can be passed as `options`.
+const { options = {} } = Astro.props;
+---
+<div class="ring" data-ring data-options={JSON.stringify(options)} aria-hidden="true">
+  <picture class="ring__still"><img src="/brand/ring-still.png" alt="" /></picture>
+  <canvas></canvas>
+</div>
+<script>
+  import { mountGlassRing } from '../scripts/glass-ring.ts';
+  // Colour slots follow the site theme.
+  const themes = {
+    bluegold: { background: '#111b2f', warm: '#d5a75a', cool: '#3457c4', advanced: { pinkColor: '#9a6526', deepColor: '#132a6b', lightColor: '#cbd5f5', tealColor: '#0d6f8f', hotColor: '#f8e3b0' } },
+  };
+  const el = document.querySelector('[data-ring]') as HTMLElement | null;
+  if (el) {
+    const user = JSON.parse(el.dataset.options || '{}');
+    const theme = () => themes[(document.documentElement.dataset.theme || 'bluegold') as keyof typeof themes] || themes.bluegold;
+    const base = { count: 27, innerRadius: 22, scale: 100, hover: 100, breathe: 60, speed: 50, spin: 4 };
+    const t = theme();
+    const api = mountGlassRing(el, el.querySelector('canvas')!, { ...base, ...t, ...user, advanced: { ...t.advanced, ...(user.advanced || {}) } });
+    if (api.ok) el.dataset.webgl = 'true';
+    new MutationObserver(() => {
+      const n = theme();
+      Object.assign(api.live, { warm: n.warm, cool: n.cool });
+      Object.assign(api.live.adv, n.advanced);
+      api.refresh();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-motion'] });
+  }
+</script>
+<style>
+  .ring { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; }
+  .ring canvas, .ring__still, .ring__still img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ring__still img { object-fit: contain; }
+  .ring[data-webgl] .ring__still { display: none; }
+</style>

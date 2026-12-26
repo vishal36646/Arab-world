@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Story from '../components/Story.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { serviceGroups } from '../data/story.js';
+---
+
+<Base title="Services" description="Corporate formation, banking and financial solutions, compliance and regulatory services, and workforce planning for businesses in the UAE.">
+  <section class="page-hero intro">
+    <div class="container">
+      <h1>Nine services, one team</h1>
+      <p class="lead">Scroll to go through them one at a time, or jump to an area with the buttons.</p>
+    </div>
+  </section>
+
+  <Story label="Our services" groups={serviceGroups} estimate />
+
+  <CtaBand heading="Not sure where to start?" text="Tell us about your business and the team will suggest the right services and order of work." />
+</Base>
+
+<style>
+  .intro { text-align: center; padding-block: clamp(48px, 9vh, 100px); }
+  .intro .lead { margin-inline: auto; }
+</style>

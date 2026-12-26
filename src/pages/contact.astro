@@ -1,0 +1,100 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site, whatsappLink } from '../data/site.js';
+import { allServices } from '../data/services.js';
+
+const topics = [...allServices.map((s) => s.short), ...(site.showTravel ? ['Tours and travel'] : []), 'Something else'];
+---
+
+<Base title="Contact" description="Send an enquiry or message the Arab World Bizz team on WhatsApp.">
+  <section class="page-hero">
+    <div class="container">
+      <h1>Book a consultation</h1>
+      <p class="lead">Tell us what you need in three short steps, or message us on WhatsApp if you would rather talk now.</p>
+    </div>
+  </section>
+
+  <section class="section contact">
+    <div class="container contact__grid">
+      <form class="contact__form" novalidate data-plain-form data-endpoint={site.formEndpoint} data-key={site.formAccessKey}>
+        <input type="hidden" name="source" value="Contact page" />
+        <div class="step" data-step="0">
+          <h2>What do you need help with?</h2>
+          <div class="field">
+            <label for="ct-need" class="sr-only">What do you need help with?</label>
+            <select id="ct-need" name="need"><option value="">Choose one</option>{topics.map((t) => <option value={t}>{t}</option>)}</select>
+          </div>
+          <button type="button" class="btn btn--gold" data-go="1">Continue</button>
+        </div>
+        <div class="step" data-step="1">
+          <h2>How can we reach you?</h2>
+          <div class="field"><label for="ct-name">Your name</label><input id="ct-name" name="name" type="text" autocomplete="name" required /></div>
+          <div class="field"><label for="ct-phone">WhatsApp or phone number</label><input id="ct-phone" name="phone" type="tel" autocomplete="tel" required /></div>
+          <div class="field"><label for="ct-email">Email <span class="optional">(optional)</span></label><input id="ct-email" name="email" type="email" autocomplete="email" /></div>
+          <div class="step__nav"><button type="button" class="btn btn--ghost" data-go="0">Back</button><button type="button" class="btn btn--gold" data-go="2">Continue</button></div>
+        </div>
+        <div class="step" data-step="2">
+          <h2>Anything the team should know?</h2>
+          <div class="field"><label for="ct-message">Message <span class="optional">(optional)</span></label><textarea id="ct-message" name="message" rows="5"></textarea></div>
+          <div class="step__nav"><button type="button" class="btn btn--ghost" data-go="1">Back</button><button type="submit" class="btn btn--gold">Send enquiry</button></div>
+        </div>
+        <p class="status" data-status role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <aside class="contact__details" aria-label="Contact details">
+        <h2>Reach us directly</h2>
+        <ul>
+          <li><Icon name="chat" size={22} /><div><strong>WhatsApp</strong><a class="link" href={whatsappLink()} target="_blank" rel="noopener">Start a chat</a></div></li>
+          {site.phones.map((p) => <li><Icon name="phone" size={22} /><div><strong>Phone</strong><a class="link" href={`tel:+${p.digits}`}>{p.display}</a></div></li>)}
+          <li><Icon name="mail" size={22} /><div><strong>Email</strong><a class="link" href={`mailto:${site.email}`}>{site.email}</a></div></li>
+          <li><Icon name="pin" size={22} /><div><strong>Based in</strong><span>{site.location}</span></div></li>
+        </ul>
+        <p class="contact__est">Want numbers first? <a class="link" href="/estimate/">Try the cost estimator</a>.</p>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import '../scripts/contact-form.js';
+  const form = document.querySelector<HTMLFormElement>('[data-plain-form]')!;
+  const steps = [...form.querySelectorAll<HTMLElement>('.step')];
+  let at = 0;
+  const show = (n: number, focus = true) => {
+    at = n;
+    steps.forEach((s, i) => (s.hidden = i !== n));
+    if (focus) steps[n].querySelector<HTMLElement>('select, input, textarea')?.focus();
+  };
+  // A step can only be left forwards once its required fields are filled in.
+  const ok = () => [...steps[at].querySelectorAll<HTMLInputElement>('input, select')].every((f) => f.reportValidity());
+  form.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => { const n = Number(b.dataset.go); if (n < at || ok()) show(n); }));
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && at < 2 && (e.target as HTMLElement).tagName === 'INPUT') { e.preventDefault(); if (ok()) show(at + 1); }
+  });
+  form.addEventListener('submit', () => queueMicrotask(() => {
+    const bad = form.querySelector('[aria-invalid="true"]')?.closest<HTMLElement>('.step');
+    if (bad) show(steps.indexOf(bad));
+  }));
+  const need = new URLSearchParams(location.search).get('need');
+  show(need && form.querySelector<HTMLSelectElement>('#ct-need')!.value ? 1 : 0, false);
+</script>
+
+<style>
+  .contact__grid { display: grid; gap: 56px; }
+  @media (min-width: 900px) { .contact__grid { grid-template-columns: 1.3fr 1fr; gap: 96px; align-items: start; } }
+  .contact__form { display: grid; gap: 20px; align-content: start; padding: clamp(24px, 4.5vw, 64px); background: var(--surface); box-shadow: 0 30px 70px rgba(17, 23, 37, 0.12); min-height: 520px; }
+  .step { display: grid; gap: 20px; align-content: start; animation: step-in 0.45s var(--ease); }
+  .step[hidden] { display: none; }
+  .step h2 { font-size: clamp(2.2rem, 4.4vw, 3.6rem); }
+  .step .btn { justify-self: start; }
+  .step__nav { display: flex; gap: 12px; flex-wrap: wrap; }
+  @keyframes step-in { from { transform: translateX(28px); opacity: 0; } }
+  .contact__details h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: 24px; }
+  .contact__details ul { list-style: none; margin: 0; padding: 0; }
+  .contact__details li { display: flex; gap: 16px; padding-block: 18px; border-top: 1px solid var(--line); }
+  .contact__details li:last-child { border-bottom: 1px solid var(--line); }
+  .contact__details li svg { color: var(--accent-ink); flex: none; margin-top: 2px; }
+  .contact__details li div { display: grid; gap: 2px; }
+  .contact__est { margin-top: 24px; color: var(--muted); }
+</style>

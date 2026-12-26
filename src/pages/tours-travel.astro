@@ -1,0 +1,79 @@
+---
+// Tours & Travel: its own site inside the site (same top bar, its own layout and footer).
+// The four areas are illustrative and must be confirmed. No packages or prices are invented.
+import Base from '../layouts/Base.astro';
+import Coverflow from '../components/Coverflow.astro';
+import { travelSlides } from '../data/travel-slides.js';
+import { site, whatsappLink } from '../data/site.js';
+
+const areas = [
+  { title: 'Corporate travel', text: 'Business trips planned for teams and executives.' },
+  { title: 'Visa guidance', text: 'Help understanding documents needed for a journey.' },
+  { title: 'Stays and transfers', text: 'Accommodation and local arrangements.' },
+  { title: 'Tours and experiences', text: 'Curated tours for visitors and groups.' },
+];
+---
+<Base title="Tours and travel" description={`Tours and travel from the ${site.name} team in Dubai. Concept preview.`} variant="travel">
+  <section class="open flagblend" aria-labelledby="t-title">
+    <a class="open__back" href="/">Arab World Bizz home</a>
+    <div class="container open__inner">
+      <h1 id="t-title">Plan your time in Dubai</h1>
+      <p>Travel planning from the same Dubai team, for businesses and visitors.</p>
+      <div class="open__actions">
+        <a class="btn open__main" href="#destinations">View destinations</a>
+        <a class="btn open__alt" href="#plan">Plan a trip</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="dest" id="destinations" aria-labelledby="d-title">
+    <div class="container"><h2 id="d-title">Places worth the journey</h2></div>
+    <Coverflow slides={travelSlides} label="Dubai destinations" />
+  </section>
+
+  <section class="ways" aria-labelledby="w-title">
+    <div class="container">
+      <h2 id="w-title">How the team can help</h2>
+      <p class="ways__note" role="note"><strong>Concept preview.</strong> These areas are illustrative and still to be confirmed with {site.name}. Packages and offers will be added once the details are agreed.</p>
+      <ul>
+        {areas.map((a) => <li><h3>{a.title}</h3><p>{a.text}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="plan flagblend" id="plan" aria-labelledby="p-title">
+    <div class="container plan__inner">
+      <h2 id="p-title">Planning a trip?</h2>
+      <p>Message the team or send an enquiry. This is an enquiry route, not an online booking.</p>
+      <div class="open__actions">
+        <a class="btn open__main" href={whatsappLink('Hello, I would like to ask about tours and travel.')} target="_blank" rel="noopener">Chat on WhatsApp</a>
+        <a class="btn open__alt" href="/contact/?need=Tours%20and%20travel">Send an enquiry</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .open__back { position: absolute; top: 18px; inset-inline-start: 18px; padding: 10px 16px; background: rgba(10, 8, 14, 0.55); color: #fff; font-weight: 700; text-decoration: none; }
+  .open { position: relative; min-height: 100svh; display: grid; align-items: end; color: #fff; }
+  .open__inner { padding-block: 96px clamp(40px, 8vh, 110px); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45); }
+  .open h1 { font-size: clamp(3.2rem, min(11vw, 17vh), 9.5rem); line-height: 0.94; max-width: 9ch; }
+  .open p, .plan p { margin-top: 24px; font-size: 1.25rem; max-width: 38ch; }
+  .open__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; text-shadow: none; }
+  .open__main { background: #fff; color: #14121a; }
+  .open__alt { background: rgba(10, 8, 14, 0.55); color: #fff; }
+  .dest { background: #14121a; color: #fff; padding-block: clamp(72px, 9vw, 130px); }
+  .dest h2 { font-size: clamp(2.6rem, 6vw, 5rem); text-align: center; margin-bottom: 40px; }
+  .ways { background: #fff; color: #14121a; padding-block: clamp(72px, 9vw, 130px); }
+  .ways h2 { font-size: clamp(2.6rem, 6vw, 5rem); max-width: 14ch; }
+  .ways__note { margin-top: 22px; max-width: 62ch; color: #4b4754; }
+  .ways ul { list-style: none; margin: 56px 0 0; padding: 0; border-top: 2px solid #14121a; }
+  .ways li { display: grid; gap: 10px; padding: 34px 12px; border-bottom: 1px solid #d8d6dc; transition: background-color 0.35s, color 0.35s, padding 0.45s var(--ease); }
+  @media (min-width: 800px) { .ways li { grid-template-columns: 1.3fr 1fr; align-items: baseline; gap: 48px; } }
+  .ways li:hover { background: #0b5c3a; color: #fff; padding-inline: 32px; }
+  .ways h3 { font-size: clamp(2rem, 4.5vw, 3.8rem); }
+  .ways li p { font-size: 1.15rem; }
+  .plan { color: #fff; padding-block: clamp(96px, 14vw, 190px); }
+  .plan__inner { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5); }
+  .plan h2 { font-size: clamp(3rem, 9vw, 7.5rem); line-height: 0.95; }
+</style>

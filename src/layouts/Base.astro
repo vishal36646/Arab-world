@@ -1,0 +1,69 @@
+---
+import fs from 'node:fs';
+import nodePath from 'node:path';
+// APOC: the licensed Apoc Revelations font is used only if its file has been placed in public/fonts/.
+const apocFile = ['ApocRevelations.woff2', 'ApocRevelations-Regular.woff2', 'ApocRevelations.otf', 'ApocRevelations-Regular.otf', 'ApocRevelations.ttf'].find((f) => fs.existsSync(nodePath.join(process.cwd(), 'public', 'fonts', f)));
+const apocFormat = apocFile?.endsWith('woff2') ? 'woff2' : apocFile?.endsWith('otf') ? 'opentype' : 'truetype';
+import '@fontsource-variable/fraunces';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import TravelFooter from '../components/TravelFooter.astro';
+import Icon from '../components/Icon.astro';
+import { site, whatsappLink } from '../data/site.js';
+
+const {
+  title,
+  variant = 'main',
+  description = 'Company formation, banking, compliance and workforce planning for businesses in the UAE. One team in Dubai.',
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.tagline}`;
+---
+
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="bluegold" data-motion="full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {apocFile && <style set:html={`@font-face{font-family:'Apoc Revelations';src:url('/fonts/${apocFile}') format('${apocFormat}');font-weight:100 900;font-display:swap}`} />}
+    <meta name="theme-color" content="#111725" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+
+    <!-- Runs before first paint so the motion setting applies at once. Marks that JavaScript is available. -->
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        try {
+          var s = JSON.parse(localStorage.getItem('awb-design-v1') || '{}');
+          var q = new URLSearchParams(location.search);
+          var motion = q.get('motion') || s.motion;
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          d.dataset.motion = motion === 'reduced' || (motion !== 'full' && reduce) ? 'reduced' : 'full';
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body data-variant={variant}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {variant !== 'travel' && <Header />}
+    <main id="main">
+      <slot />
+    </main>
+    {variant === 'travel' ? <TravelFooter /> : <Footer />}
+    <a class="wa-float" href={whatsappLink()} target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><Icon name="chat" size={30} /></a>
+    <script>
+      import '../scripts/design.js';
+      import '../scripts/ui.js';
+      import '../scripts/travel-enter.js';
+    </script>
+  </body>
+</html>

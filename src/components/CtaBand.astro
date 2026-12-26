@@ -1,0 +1,30 @@
+---
+// Closing section: large type on concrete, no decoration.
+import { whatsappLink } from '../data/site.js';
+const { heading = 'Tell us what you are building', text = 'Share your plans for the UAE and the team will come back with the right next step.' } = Astro.props;
+---
+
+<section class="cta">
+  <div class="container cta__inner">
+    <h2>{heading}</h2>
+    <div class="cta__side">
+      <p>{text}</p>
+      <div class="cta__actions">
+        <a class="btn btn--gold" href="/contact/">Book a consultation</a>
+        <a class="btn btn--ghost" href="/estimate/">Estimate your costs</a>
+        <a class="btn btn--wa" href={whatsappLink()} target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta { position: relative; overflow: hidden; background: var(--band-bg); color: var(--band-ink); padding-block: clamp(96px, 13vw, 180px); isolation: isolate; }
+  .cta__inner { position: relative; display: grid; gap: 40px; }
+  .cta h2 { font-size: clamp(3rem, 9vw, 8rem); line-height: 0.95; max-width: 12ch; }
+  .cta__side { justify-self: end; max-width: 520px; border-top: 2px solid var(--accent); padding-top: 26px; }
+  .cta__side p { color: rgba(255, 255, 255, 0.82); font-size: 1.15rem; }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .cta .btn--ghost { color: #fff; background: rgba(255, 255, 255, 0.14); }
+  @media (max-width: 640px) { .cta__actions .btn { width: 100%; } }
+</style>

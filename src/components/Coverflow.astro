@@ -1,0 +1,101 @@
+---
+// Perspective image gallery with swipe, buttons, keys, loop and optional autoplay.
+import fs from 'node:fs';
+import nodePath from 'node:path';
+const {
+  slides, label = 'Gallery', cardWidth = 520, cardHeight = 390, radius = 2, tilt = 12, sideTilt = 4, gap = 8, opacity = 60,
+  duration = 0.6, delay = 3.5, easing = 'cubic-bezier(0.22, 1, 0.36, 1)', autoplay = true, autoplayDirection = 'rightToLeft',
+  showTitle = true, titleFont = 'var(--font-display)', titleColor = '#fff', titleCorner = 'bottomLeft', titlePadding = 24,
+} = Astro.props;
+const items = slides.map((s) => ({ ...s, exists: fs.existsSync(nodePath.join(process.cwd(), 'public', 'travel', s.file)) }));
+const rad = `calc(${Math.min(20, Math.max(0, radius)) / 20} * min(var(--cw), var(--ch)) / 2)`;
+const top = titleCorner.startsWith('top');
+const right = titleCorner.endsWith('Right');
+---
+<div class="cf" data-cf data-delay={delay} data-duration={duration} data-autoplay={String(autoplay)} data-dir={autoplayDirection} data-tilt={tilt} data-side={sideTilt} data-gap={gap}
+  style={`--w:${cardWidth}px;--ratio:${cardHeight / cardWidth};--rad:${rad};--dim:${1 - opacity / 100};--t:${duration}s;--e:${easing}`}
+  tabindex="0" role="group" aria-roledescription="carousel" aria-label={label}>
+  <div class="cf__stage">
+    {items.map((s, i) => (
+      <div class="cf__card" data-card={i} aria-label={s.title} style={`background:${s.tone}`}>
+        {s.exists && <img src={`/travel/${s.file}`} alt={s.alt || s.title} draggable="false" />}
+        {!s.exists && <span class="cf__ph">Photo to come</span>}
+        {showTitle && <span class="cf__title" style={`${top ? 'top' : 'bottom'}:${titlePadding}px;inset-inline:${titlePadding}px;text-align:${right ? 'right' : 'left'};color:${titleColor};font-family:${titleFont};--to:${top ? '0deg' : '180deg'}`}>{s.title}</span>}
+        <span class="cf__dim"></span>
+      </div>
+    ))}
+  </div>
+  <div class="cf__nav">
+    <button type="button" class="btn btn--ghost btn--sm" data-prev>Previous</button>
+    <button type="button" class="btn btn--ghost btn--sm" data-next>Next</button>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cf]').forEach((root) => {
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+    const n = cards.length, d = root.dataset;
+    const reduced = () => document.documentElement.dataset.motion === 'reduced';
+    let active = 0, locked = false, hover = false, focus = false, seen = false, timer = 0;
+    const playing = () => d.autoplay === 'true' && seen && !hover && !focus && !reduced() && !document.hidden;
+    const paint = () => {
+      const step = Math.min(Number(d.gap) * 30, root.clientWidth * 0.27);
+      cards.forEach((c, i) => {
+        let rel = i - active;
+        if (rel > n / 2) rel -= n;
+        if (rel < -n / 2) rel += n;
+        const ax = Math.abs(rel), vis = ax <= 2;
+        c.style.transform = `translate(-50%, -50%) translateX(${rel * step}px) translateZ(${-ax * 240}px) rotateY(${-rel * Number(d.tilt)}deg) rotateZ(${rel * Number(d.side)}deg) scale(${Math.max(0.4, 1 - ax * 0.16)})`;
+        c.style.opacity = vis ? '1' : '0';
+        c.style.pointerEvents = vis ? 'auto' : 'none';
+        c.setAttribute('aria-hidden', String(!vis));
+        c.toggleAttribute('data-active', rel === 0);
+      });
+    };
+    const go = (i: number) => {
+      if (locked) return;
+      locked = true;
+      setTimeout(() => (locked = false), Math.max(50, Number(d.duration) * 1000));
+      active = ((i % n) + n) % n;
+      paint();
+    };
+    const schedule = () => {
+      clearInterval(timer);
+      timer = window.setInterval(() => { if (playing()) go(active + (d.dir === 'leftToRight' ? -1 : 1)); }, Number(d.delay) * 1000);
+    };
+    let x0: number | null = null, moved = false;
+    root.addEventListener('pointerdown', (e) => { if (!(e.target as HTMLElement).closest('button')) { x0 = e.clientX; moved = false; } });
+    window.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { moved = true; go(active + (dx < 0 ? 1 : -1)); schedule(); }
+    });
+    window.addEventListener('pointercancel', () => (x0 = null));
+    cards.forEach((c, i) => c.addEventListener('click', () => { if (!moved && !playing()) go(i === active ? active + 1 : i); }));
+    root.querySelector('[data-prev]')!.addEventListener('click', () => { go(active - 1); schedule(); });
+    root.querySelector('[data-next]')!.addEventListener('click', () => { go(active + 1); schedule(); });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(active + (e.key === 'ArrowRight' ? 1 : -1)); }
+    });
+    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+    root.addEventListener('pointerleave', () => (hover = false));
+    root.addEventListener('focusin', () => (focus = !!root.querySelector(':focus-visible') || root.matches(':focus-visible')));
+    root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget as Node)) focus = false; });
+    new IntersectionObserver(([en]) => (seen = en.isIntersecting), { threshold: 0.4 }).observe(root);
+    window.addEventListener('resize', paint);
+    paint();
+    schedule();
+  });
+</script>
+<style>
+  .cf { position: relative; overflow: hidden; --cw: min(var(--w), 76vw); --ch: calc(var(--cw) * var(--ratio)); touch-action: pan-y; outline-offset: -4px; }
+  .cf__stage { position: relative; height: calc(var(--ch) + 70px); perspective: 1600px; transform-style: preserve-3d; }
+  .cf__card { position: absolute; left: 50%; top: 50%; width: var(--cw); height: var(--ch); overflow: hidden; border-radius: var(--rad); cursor: pointer; user-select: none; transform: translate(-50%, -50%); transition: transform var(--t) var(--e), opacity var(--t) var(--e); }
+  .cf__card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .cf__ph { position: absolute; top: 18px; inset-inline-start: 22px; color: rgba(255, 255, 255, 0.75); font-size: 0.85rem; }
+  .cf__title { position: absolute; z-index: 1; font-size: clamp(1.5rem, 3vw, 2.2rem); line-height: 1.1; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6); }
+  .cf__card:has(.cf__title)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--to, 180deg), transparent 45%, rgba(0, 0, 0, 0.6)); }
+  .cf__dim { position: absolute; inset: 0; z-index: 2; background: #000; opacity: var(--dim); transition: opacity var(--t) var(--e); pointer-events: none; }
+  .cf__card[data-active] .cf__dim { opacity: 0; }
+  .cf__nav { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+  :global(:root[data-motion='reduced']) .cf__card { transition: opacity 0.3s !important; }
+</style>

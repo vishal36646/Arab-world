@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBand from '../components/CtaBand.astro';
+import ImageSlot from '../components/ImageSlot.astro';
+import { site } from '../data/site.js';
+import { audiences } from '../data/services.js';
+
+const strengths = [
+  { title: 'Seamless market entry', text: 'Company formation, licensing and PRO governance tailored to your exact operating model.' },
+  { title: 'Financial and fiscal strength', text: 'Banking setups, project financing support, investment planning and specialised tax and compliance pathways, including ICV and Indian cross-border frameworks.' },
+  { title: 'Workforce excellence', text: 'Strategic human resource planning designed to build high-performing, compliant teams.' },
+];
+---
+
+<Base title="About" description={`${site.name} is a corporate advisory firm helping businesses set up, bank, comply and grow in the UAE.`}>
+  <section class="page-hero">
+    <div class="container">
+      <h1>A corporate advisory firm for the UAE’s dynamic market</h1>
+      <p class="lead">Navigating the UAE takes more than ticking regulatory boxes. It takes a partner who understands local compliance and long-term growth.</p>
+    </div>
+  </section>
+
+  <section class="section story">
+    <div class="container story__grid">
+      <div>
+        <h2>Complex administration, made into a clear path</h2>
+        <p>{site.name} turns complicated administrative hurdles into streamlined business pathways. Whether you are an international investor establishing your first footprint in the region or an established enterprise expanding your capabilities, we bring essential corporate services together under one roof.</p>
+        <p>We bridge the gap between initial incorporation and sustainable, long-term growth. We manage the complexity of compliance and structuring so you can focus on driving your core business forward.</p>
+      </div>
+      <div class="story__side">
+        <ImageSlot name="business-meeting" label="Business meeting in a Dubai office" ratio="3 / 2" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section strengths">
+    <div class="container">
+      <div class="section-head"><h2>Three areas of strength</h2></div>
+      <div class="strengths__grid">
+        {strengths.map((s, i) => (
+          <article>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section aud">
+    <div class="container">
+      <div class="section-head"><h2>Built for investors and established enterprises</h2></div>
+      <ul class="aud__list">
+        {audiences.map((a) => <li><h3>{a.title}</h3><p>{a.text}</p></li>)}
+      </ul>
+      <p class="aud__loc">Our team is based in {site.location}.</p>
+    </div>
+  </section>
+
+  <CtaBand heading="Talk to the team" text="Tell us about your business and what you want to achieve in the UAE." />
+</Base>
+
+<style>
+  .story__grid { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 900px) { .story__grid { grid-template-columns: 1.1fr 1fr; gap: 88px; } }
+  .story h2 { font-size: clamp(2.4rem, 5vw, 4.4rem); max-width: 18ch; margin-bottom: 22px; }
+  .story p + p, .story h2 + p { margin-top: 18px; }
+  .story p { color: var(--muted); max-width: 56ch; font-size: 1.08rem; }
+  .story__side { display: grid; gap: 20px; }
+  .strengths { background: var(--surface-2); }
+  .strengths__grid { margin-top: 48px; border-top: 1.5px solid var(--ink); }
+  .strengths article { display: grid; gap: 14px; padding-block: clamp(32px, 4vw, 56px); border-bottom: 1px solid var(--line); }
+  @media (min-width: 900px) {
+    .strengths article { grid-template-columns: 1.3fr 1fr; gap: 72px; align-items: baseline; }
+    .strengths article:nth-child(2) { grid-template-columns: 1fr 1.3fr; }
+  }
+  .strengths h3 { font-size: clamp(2rem, 4.4vw, 3.8rem); }
+  .strengths p { color: var(--muted); font-size: 1.12rem; }
+  .aud__list { list-style: none; margin: 44px 0 0; padding: 0; display: grid; gap: 0; }
+  .aud__list li { display: grid; gap: 8px; padding-block: 26px; border-top: 1px solid var(--line); }
+  @media (min-width: 800px) { .aud__list li { grid-template-columns: 1fr 1.4fr; gap: 48px; } }
+  .aud__list h3 { font-size: 1.5rem; }
+  .aud__list p { color: var(--muted); }
+  .aud__loc { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); }
+</style>

@@ -1,0 +1,13 @@
+---
+// Official Arab World Bizz logo (symbol kept from the original artwork, FIN wordmark replaced with BIZZ).
+// The file is shown exactly as supplied, with its own proportions and colours. It is designed for dark backgrounds.
+const H = 40; // header height in px; the file's own ratio (1800x290) is kept
+---
+
+<span class="logo"><img src="/brand/logo.png" alt="Arab World Bizz" width={Math.round(H * 1800 / 290)} height={H} decoding="async" /></span>
+
+<style>
+  .logo { display: inline-flex; align-items: center; }
+  .logo img { height: 40px; width: auto; display: block; }
+  @media (max-width: 520px) { .logo img { height: 30px; } }
+</style>

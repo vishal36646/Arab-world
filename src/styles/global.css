@@ -1,0 +1,273 @@
+/* ─────────────────────────────────────────────────────────────
+   Arab World Bizz — Option B design system
+   Tokens (theme) → base → layout → buttons → shared pieces.
+   Page-specific styles live inside each .astro file.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  /* Brand constants, sampled from the official logo */
+  --logo-navy: #111725;
+  --logo-cyan: #07b6d5;
+  --logo-gold: #d5a75a;
+  --navy-950: #0a0f1b;
+  --navy-900: #111725;
+  --navy-800: #172238;
+  --navy-700: #1d3150;
+  --brand-cyan: #07b6d5;
+
+  /* Typography: Apoc Revelations for display (licensed file optional, see README), Helvetica for everything else */
+  --font-display: 'Apoc Revelations', 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-body: Helvetica, 'Helvetica Neue', Arial, 'Liberation Sans', sans-serif;
+
+  --gutter: 20px;
+  --container: 1280px;
+  --cut: 14px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Physical materials: tiny inline SVG noise, no image downloads */
+  --tex-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --tex-concrete: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045 .06' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 -.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+}
+@media (min-width: 760px) { :root { --gutter: 40px; } }
+
+/* ── Palette A: Blue & Gold (default) ──
+   Dominant: deep brand blue from the logo. Neutral: white and grey. Accent: the logo's gold.
+   Gold is the refined result of rotating the logo cyan (190°) by -120° (to about 70°) and then
+   pulling it toward the logo's own gold (38°) for harmony and contrast on navy. */
+:root,
+:root[data-theme='bluegold'] {
+  color-scheme: light;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #e7e9ee;
+  --ink: #111725;
+  --muted: #525a6b;
+  --line: #d5d8df;
+  --accent: #d5a75a;
+  --accent-300: #e7c98e;
+  --accent-100: #f7e9c6;
+  --accent-ink: #7c5a1c;       /* accent as readable text on light backgrounds */
+  --on-accent: #111725;        /* text colour on accent-filled buttons */
+  --accent-metal: linear-gradient(135deg, #f1d7a0 0%, #d5a75a 38%, #b88a3c 62%, #e9c882 100%);
+  --hero-bg: #111b2f;
+  --hero-bg-2: #19294a;
+  --hero-ink: #ffffff;
+  --hero-muted: rgba(255, 255, 255, 0.8);
+  --header-bg: rgba(17, 23, 37, 0.94);
+  --header-ink: #ffffff;
+  --band-bg: #111725;
+  --band-ink: #ffffff;
+  --footer-bg: #0a0f1b;
+  --primary: #111725;
+  --primary-ink: #ffffff;
+  --focus: #1a8fb0;
+  --tex-opacity: 0.07;
+}
+
+/* ── Palette B: Blue & White ──
+   Dominant: deep brand blue. Neutral: clean white and cool greys. Accent: the logo's own cyan, used sparingly. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.62;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+img, svg, canvas { display: block; max-width: 100%; }
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 440;
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.skip-link {
+  position: absolute; inset-inline-start: 12px; top: -64px; z-index: 200;
+  padding: 10px 16px; background: #fff; color: var(--ink); border-radius: 4px; font-weight: 600;
+}
+.skip-link:focus { top: 12px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ── Layout ── */
+.container { width: min(var(--container), 100% - var(--gutter) * 2); margin-inline: auto; }
+.section { padding-block: clamp(56px, 7vw, 100px); }
+
+.section-head { display: grid; gap: 16px; max-width: 62ch; }
+.section-head h2 { font-size: clamp(2.5rem, 5.6vw, 4.8rem); line-height: 1.02; }
+.section-head p { color: var(--muted); font-size: 1.12rem; max-width: 52ch; }
+
+/* ── Buttons (angled corners echo the brochure's banner shapes) ── */
+.btn {
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 50px; padding: 12px 26px;
+  border: 0; font: inherit; font-weight: 650; font-size: 0.97rem; line-height: 1.2; letter-spacing: 0.01em;
+  text-decoration: none; cursor: pointer;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.25s var(--ease);
+}
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+.btn--gold { background: var(--accent-metal); background-size: 220% 100%; background-position: 0 0; color: var(--on-accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.12); transition: background-position 0.6s var(--ease), transform 0.25s var(--ease); }
+.btn--gold:hover { background-position: 100% 0; }
+.btn--primary { background: var(--primary); color: var(--primary-ink); }
+.btn--primary:hover { filter: brightness(1.15); }
+.btn--ghost { background: rgba(127, 140, 175, 0.16); color: inherit; }
+.btn--ghost:hover { background: rgba(127, 140, 175, 0.3); }
+.btn--wa { background: #1faa59; color: #fff; }
+.btn--wa:hover { background: #25c068; }
+.btn--sm { min-height: 42px; padding: 8px 18px; font-size: 0.9rem; --cut: 10px; }
+
+.link {
+  font-weight: 650; text-decoration: underline; text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px; text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s ease;
+}
+.link:hover { text-decoration-color: currentColor; }
+
+/* ── Inner-page hero ── */
+.page-hero {
+  position: relative; overflow: hidden;
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+  padding-block: clamp(56px, 7vw, 96px) clamp(72px, 8vw, 104px);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 48px), 0 100%);
+  margin-bottom: -48px;
+}
+.page-hero h1 { font-size: clamp(2.9rem, 7vw, 6rem); max-width: 16ch; line-height: 1; }
+.page-hero p.lead { margin-top: 22px; max-width: 56ch; color: var(--hero-muted); font-size: clamp(1.1rem, 1.6vw, 1.28rem); }
+.page-hero + .section { padding-top: clamp(88px, 9vw, 128px); }
+
+/* ── Cards and hairlines ── */
+.hairline { border-top: 1px solid var(--line); }
+
+/* ── Forms (contact page and estimator) ── */
+.field { display: grid; gap: 7px; }
+.field label, .field .label { font-size: 0.9rem; font-weight: 650; color: var(--ink); }
+.field .optional { font-weight: 400; color: var(--muted); }
+.field input, .field select, .field textarea {
+  width: 100%; padding: 13px 15px; border: 1.5px solid var(--line); border-radius: 3px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem;
+}
+.field textarea { min-height: 120px; resize: vertical; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--navy-700);
+}
+.field [aria-invalid='true'] { border-color: #c0392b; }
+.field .error { color: #b3261e; font-size: 0.88rem; font-weight: 600; }
+
+.status {
+  padding: 13px 16px; border-top: 3px solid var(--accent); background: var(--accent-100); color: var(--ink);
+  font-size: 0.96rem; line-height: 1.5;
+}
+.status[data-state='error'] { border-top-color: #c0392b; background: #fbeceb; }
+
+/* ── Cross-document view transitions (progressive enhancement, no JS) ── */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.22s ease both vt-out; }
+::view-transition-new(root) { animation: 0.32s ease both vt-in; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }
+
+/* ── Reduced motion: honour the OS setting or the design panel ── */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+html[data-motion='reduced'] { scroll-behavior: auto; }
+html[data-motion='reduced'] *, html[data-motion='reduced'] *::before, html[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
+}
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+
+/* ─────────────────────────────────────────────────────────────
+   Materials: paper grain, concrete, frosted glass, emboss, metal.
+   Understated on purpose. Each is used in a few places, not everywhere.
+   ───────────────────────────────────────────────────────────── */
+
+/* Paper grain over the whole page, under the sticky header */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 55; pointer-events: none;
+  background-image: var(--tex-paper); background-size: 220px;
+  opacity: calc(var(--tex-opacity) * 0.5);
+}
+
+/* Concrete on the dark surfaces */
+.cta::after, .site-footer::after, .page-hero::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: var(--tex-concrete); background-size: 360px;
+  opacity: 0.2; mix-blend-mode: soft-light;
+}
+.site-footer { position: relative; }
+
+/* Frosted glass */
+.glass {
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
+  border: 1px solid color-mix(in srgb, #ffffff 55%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 26px 54px rgba(10, 15, 27, 0.18);
+}
+.glass-dark {
+  background: color-mix(in srgb, var(--navy-900) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 24px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Embossed numerals and debossed plates */
+.emboss { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(17, 23, 37, 0.22); }
+.deboss { box-shadow: inset 0 2px 5px rgba(17, 23, 37, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.8); background: var(--surface-2); }
+.bevel { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -2px 0 rgba(17, 23, 37, 0.1), 0 10px 24px rgba(17, 23, 37, 0.1); }
+
+/* Brushed-metal rule */
+.metal-rule { height: 3px; background: var(--accent-metal); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+
+/* Honour the "reduced motion" choice from the Design options panel as well as the OS setting */
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important; transition-duration: 0.001ms !important;
+}
+
+/* ── Tours & Travel: a soft UAE-flag blend (red hoist, green, ivory, charcoal) ── */
+.flagblend {
+  background-color: #6d5a55;
+  background-image:
+    linear-gradient(90deg, #d71920 0%, #d8231f 14%, rgba(216, 35, 31, 0) 52%),
+    linear-gradient(180deg, #188f62 0%, #2a9a6e 14%, #b9d4bf 36%, #f0ede2 52%, #c9c4bd 66%, #4a4249 86%, #312b35 100%);
+  background-size: cover; background-position: center;
+}
+.travel-cover { position: fixed; inset: 0; z-index: 300; transition: clip-path 0.6s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.55s ease; pointer-events: none; }
+.travel-cover.is-leaving { opacity: 0; }
+
+/* Permanent WhatsApp button, bottom left */
+.wa-float { position: fixed; z-index: 120; inset-inline-start: clamp(18px, 3.4vw, 52px); bottom: calc(clamp(22px, 6vh, 52px) + env(safe-area-inset-bottom, 0px)); width: 66px; height: 66px; display: grid; place-items: center; border-radius: 50%; background: #1faa59; color: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); transition: transform 0.3s var(--ease); }
+@media (max-width: 700px) { .wa-float { width: 60px; height: 60px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); } }
+.wa-float:hover { transform: scale(1.08); }
+.site-footer, .tfoot { padding-bottom: 92px; }
+body[data-variant='travel'] { --header-h: 0px; }

@@ -1,0 +1,7 @@
+---
+// Small consistent line-icon set (24x24, stroke only). Decorative by default.
+import { iconPaths as paths } from '../data/icons.js';
+const { name, size = 24, stroke = 1.6, class: cls } = Astro.props;
+---
+
+<svg class={cls} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={paths[name] || ''} />

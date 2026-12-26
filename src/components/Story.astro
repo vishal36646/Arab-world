@@ -1,0 +1,133 @@
+---
+// Pinned scroll story: picture on the left, writing on the right, one topic at a time.
+// Native scrolling (nothing is hijacked). Only transform and opacity move, so it stays smooth.
+import fs from 'node:fs';
+import nodePath from 'node:path';
+const { groups, label, skip, anchor, estimate = false } = Astro.props;
+let n = 0;
+const marked = groups.map((g) => ({ ...g, at: n, chapters: g.chapters.map((c) => ({ ...c, at: n++ })) }));
+const chapters = marked.flatMap((g) => g.chapters);
+// A photograph at public/photos/services/<id>-1.jpg replaces the shared one for that service.
+const src = (c) => (c.id && fs.existsSync(nodePath.join(process.cwd(), 'public', 'photos', 'services', `${c.id}-1.jpg`)) ? `/photos/services/${c.id}-1.jpg` : c.img);
+---
+<section class="story" data-story aria-label={label} style={`--n:${chapters.length}`}>
+  {anchor && <span class="story__anchor" id={anchor} style="--at:0"></span>}
+  {estimate && marked.map((g) => <span class="story__anchor" id={g.id} style={`--at:${g.at}`}></span>)}
+  {estimate && chapters.map((c) => <span class="story__anchor" id={c.id} style={`--at:${c.at}`}></span>)}
+  <div class="story__pin">
+    <div class="story__tabs" role="group" aria-label="Sections" style={`--tabs:${marked.length}`}>
+      {marked.map((g, i) => <button type="button" data-tab={g.at} aria-pressed={i === 0 ? 'true' : 'false'}>{g.label}</button>)}
+    </div>
+    <ol class="story__list">
+      {chapters.map((c, i) => (
+        <li class="ch" data-ch data-on={i === 0 ? 'true' : 'false'} style={`z-index:${i + 1}`}>
+          <div class="ch__pic" aria-hidden="true"><div class="ch__clip"><img src={src(c)} alt="" decoding="async" style={`object-position:${c.pos}`} /></div></div>
+          <div class="ch__text">
+            <h2>{c.title}</h2>
+            <p>{c.text}</p>
+            <ul>
+              {c.points.map((pt, k) => <li>{c.links && <a href={c.links[k].href}>{c.links[k].label}</a>}<span>{pt}</span></li>)}
+            </ul>
+            {estimate && (
+              <div class="ch__actions">
+                <a class="btn btn--gold btn--sm" href={`/estimate/?service=${c.id}`}>Estimate this service</a>
+                <a class="ch__ask" href={`/contact/?need=${encodeURIComponent(c.short)}`}>Ask the team</a>
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="story__bar" aria-hidden="true"><i data-bar></i></div>
+    {skip && <a class="story__skip" href={skip.href}>{skip.label}</a>}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-story]').forEach((root) => {
+    const chs = [...root.querySelectorAll<HTMLElement>('[data-ch]')];
+    const tabs = [...root.querySelectorAll<HTMLElement>('[data-tab]')];
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    const pin = root.querySelector<HTMLElement>('.story__pin')!;
+    let now = 0, queued = false, top = 0, travel = 1;
+    const measure = () => { top = parseFloat(getComputedStyle(pin).top) || 0; travel = Math.max(1, root.offsetHeight - pin.offsetHeight); };
+    const update = () => {
+      queued = false;
+      const done = Math.min(1, Math.max(0, (top - root.getBoundingClientRect().top) / travel));
+      bar.style.transform = `scaleX(${done})`;
+      const i = Math.round(done * (chs.length - 1));
+      if (i === now) return;
+      now = i;
+      chs.forEach((c, j) => { c.dataset.on = String(j === i); c.toggleAttribute('data-past', j < i); });
+      let group = 0;
+      tabs.forEach((t, j) => { if (Number(t.dataset.tab) <= i) group = j; });
+      tabs.forEach((t, j) => t.setAttribute('aria-pressed', String(j === group)));
+    };
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+    const go = (i: number) => window.scrollTo({ top: scrollY + root.getBoundingClientRect().top - top + (i * travel) / (chs.length - 1), behavior: 'instant' });
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', () => { measure(); queue(); });
+    tabs.forEach((t) => t.addEventListener('click', () => go(Number(t.dataset.tab))));
+    chs.forEach((c, i) => c.addEventListener('focusin', () => { if (i !== now) go(i); }));
+    // decode every picture ahead of time so no topic change waits on an image
+    root.querySelectorAll('img').forEach((im) => im.decode().catch(() => {}));
+    measure();
+    update();
+  });
+</script>
+
+<style>
+  .story { --top: 76px; --step: 80svh; position: relative; height: calc(100svh - var(--top) + (var(--n) - 1) * var(--step)); background: #0d1322; color: #fff; }
+  .story__anchor { position: absolute; top: calc(var(--at) * var(--step) + var(--top)); scroll-margin-top: var(--top); }
+  .story__pin { position: sticky; top: var(--top); height: calc(100svh - var(--top)); overflow: hidden; }
+  .story__tabs { position: absolute; z-index: 60; top: 14px; left: 75%; translate: -50% 0; display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: #262f45; white-space: nowrap; }
+  .story__tabs button { border: 0; border-radius: 99px; padding: 9px 18px; background: transparent; color: #fff; font: 600 0.9rem var(--font-body); cursor: pointer; transition: background-color 0.3s, color 0.3s; }
+  .story__tabs button[aria-pressed='true'] { background: #fff; color: #111725; }
+  .story__list { list-style: none; margin: 0; padding: 0; }
+  .ch { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
+  .ch[data-on='true'] { pointer-events: auto; }
+  /* the next picture rises over the last one: two opposite transforms make a mask without repainting */
+  .ch__pic, .ch__clip { position: relative; overflow: hidden; height: 100%; transition: transform 0.85s cubic-bezier(0.65, 0, 0.2, 1); will-change: transform; }
+  .ch__pic { transform: translate3d(0, 101%, 0); }
+  .ch__clip { transform: translate3d(0, -101%, 0); }
+  .ch__clip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.1, 1); will-change: transform; }
+  .ch[data-on='true'] .ch__pic, .ch[data-on='true'] .ch__clip, .ch[data-past] .ch__pic, .ch[data-past] .ch__clip { transform: translate3d(0, 0, 0); }
+  .ch[data-on='true'] img { transform: scale(1); }
+  .ch__text { align-self: center; justify-self: start; width: 100%; max-width: 620px; padding: 66px clamp(20px, 4vw, 64px) 20px; }
+  .ch h2 { font-size: clamp(1.7rem, min(3.8vw, 7vh), 3.6rem); line-height: 1.03; }
+  .ch p { margin-top: clamp(8px, 2vh, 20px); font-size: clamp(0.95rem, 2.2vh, 1.18rem); color: rgba(255, 255, 255, 0.88); }
+  .ch ul { list-style: none; margin: clamp(8px, 2.2vh, 24px) 0 0; padding: 0; }
+  .ch ul li { padding-block: clamp(5px, 1.2vh, 11px); border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: clamp(0.8rem, 1.9vh, 0.98rem); line-height: 1.4; color: rgba(255, 255, 255, 0.76); }
+  .ch ul a { display: block; color: var(--accent-300); font-weight: 700; text-underline-offset: 4px; }
+  .ch__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: clamp(10px, 2.4vh, 26px); }
+  .ch__ask { color: #fff; font-weight: 700; text-underline-offset: 5px; }
+  .ch__text > * { opacity: 0; transform: translate3d(0, 34px, 0); transition: transform 0.55s var(--ease), opacity 0.3s; }
+  .ch[data-on='true'] .ch__text > * { opacity: 1; transform: none; }
+  .ch[data-on='true'] h2 { transition-delay: 0.22s; }
+  .ch[data-on='true'] p { transition-delay: 0.32s; }
+  .ch[data-on='true'] ul { transition-delay: 0.42s; }
+  .ch[data-on='true'] .ch__actions { transition-delay: 0.5s; }
+  .story__bar { position: absolute; z-index: 60; inset-inline: 0; bottom: 0; height: 4px; }
+  .story__bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+  .story__skip { position: absolute; z-index: 60; top: 16px; left: 16px; padding: 8px 14px; background: rgba(13, 19, 34, 0.75); color: #fff; font-size: 0.85rem; }
+  @media (max-width: 859px) {
+    .story__tabs { left: 50%; top: 8px; }
+    .story__tabs button { padding: 7px calc(44px / var(--tabs)); font-size: 0.8rem; }
+    .story__skip { top: 58px; left: 10px; }
+    .story__skip:not(:focus) { clip-path: inset(50%); width: 1px; height: 1px; padding: 0; overflow: hidden; }
+    .ch { grid-template-columns: 1fr; grid-template-rows: 28% 1fr; }
+    .ch__text { align-self: start; padding: 14px 20px 8px; }
+    .ch ul li { padding-block: 4px; }
+    .ch ul li span { display: inline; }
+    .ch ul a + span { display: none; }
+  }
+  :global(:root[data-motion='reduced']) .ch__pic, :global(:root[data-motion='reduced']) .ch__clip { transform: none; transition: opacity 0.3s; }
+  :global(:root[data-motion='reduced']) .ch__pic { opacity: 0; }
+  :global(:root[data-motion='reduced']) .ch[data-on='true'] .ch__pic { opacity: 1; }
+  :global(:root[data-motion='reduced']) .ch img, :global(:root[data-motion='reduced']) .ch__text > * { transform: none; transition: opacity 0.3s; }
+  :global(html:not(.js)) .story, :global(html:not(.js)) .story__pin { height: auto; position: static; }
+  :global(html:not(.js)) .ch { position: static; }
+  :global(html:not(.js)) .ch__pic, :global(html:not(.js)) .ch__clip { transform: none; min-height: 40vh; }
+  :global(html:not(.js)) .ch__text > * { opacity: 1; transform: none; }
+  :global(html:not(.js)) .story__tabs { display: none; }
+</style>

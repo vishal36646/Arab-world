@@ -1,0 +1,106 @@
+---
+import Icon from './Icon.astro';
+import { THEMES, HEROES } from '../data/design-options.js';
+---
+
+<div class="dp" data-design-panel>
+  <button class="dp__toggle" type="button" aria-expanded="false" aria-controls="dp-body">
+    <Icon name="sliders" size={18} /> <span>Design options</span>
+  </button>
+
+  <div class="dp__body" id="dp-body" hidden>
+    <div class="dp__head">
+      <strong>Design options</strong>
+      <button type="button" class="dp__close" aria-label="Close design options"><Icon name="close" size={18} /></button>
+    </div>
+    <p class="dp__note">Demonstration controls for the client meeting. They are switched off before launch.</p>
+
+    <fieldset>
+      <legend>Colour theme</legend>
+      <div class="dp__opts">
+        {THEMES.map((t) => (
+          <label><input type="radio" name="dp-theme" value={t.id} /><span><b>{t.label}</b><small>{t.note}</small></span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Hero visual</legend>
+      <div class="dp__opts">
+        {HEROES.map((h) => (
+          <label><input type="radio" name="dp-hero" value={h.id} /><span><b>{h.label}</b><small>{h.note}</small></span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Motion</legend>
+      <div class="dp__opts dp__opts--two">
+        <label><input type="radio" name="dp-motion" value="full" /><span><b>Full</b></span></label>
+        <label><input type="radio" name="dp-motion" value="reduced" /><span><b>Reduced</b></span></label>
+      </div>
+    </fieldset>
+  </div>
+</div>
+
+<style>
+  .dp { position: fixed; inset-inline-start: 16px; bottom: 16px; z-index: 90; font-size: 0.92rem; }
+  .dp__toggle {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; cursor: pointer;
+    background: var(--navy-900); color: #fff; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); font: inherit; font-weight: 650;
+    box-shadow: 0 10px 30px rgba(3, 8, 24, 0.35);
+  }
+  .dp__toggle:hover { background: #14245a; }
+  .dp__body {
+    position: absolute; inset-inline-start: 0; bottom: 56px; width: min(340px, calc(100vw - 32px));
+    max-height: min(70vh, 560px); overflow: auto; padding: 18px 18px 8px;
+    background: var(--navy-900); color: #fff; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 24px 60px rgba(3, 8, 24, 0.5);
+  }
+  .dp__body[hidden] { display: none; }
+  .dp__head { display: flex; justify-content: space-between; align-items: center; font-size: 1rem; }
+  .dp__close { width: 36px; height: 36px; border: 0; background: transparent; color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .dp__note { margin: 6px 0 14px; color: rgba(255, 255, 255, 0.68); font-size: 0.84rem; line-height: 1.45; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { padding: 0; margin-bottom: 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+  .dp__opts { display: grid; gap: 8px; }
+  .dp__opts--two { grid-template-columns: 1fr 1fr; }
+  .dp__opts label { position: relative; display: block; cursor: pointer; }
+  .dp__opts input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .dp__opts span { display: grid; gap: 1px; padding: 9px 12px; background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); transition: background-color 0.15s ease; }
+  .dp__opts small { color: rgba(255, 255, 255, 0.64); font-size: 0.78rem; }
+  .dp__opts input:hover + span { background: rgba(255, 255, 255, 0.14); }
+  .dp__opts input:checked + span { background: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: inset 3px 0 0 var(--accent), inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .dp__opts input:focus-visible + span { outline: 3px solid #6aa8f0; outline-offset: 1px; }
+  @media (max-width: 560px) { .dp__toggle span { display: none; } .dp__toggle { padding: 8px 12px; } }
+</style>
+
+<script>
+  import { getDesign, setDesign } from '../scripts/design.js';
+
+  const root = document.querySelector('[data-design-panel]');
+  const toggle = root.querySelector('.dp__toggle');
+  const body = root.querySelector('.dp__body');
+  const setOpen = (open) => { body.hidden = !open; toggle.setAttribute('aria-expanded', String(open)); };
+
+  toggle.addEventListener('click', () => setOpen(body.hidden));
+  root.querySelector('.dp__close').addEventListener('click', () => { setOpen(false); toggle.focus(); });
+  root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !body.hidden) { setOpen(false); toggle.focus(); } });
+
+  const sync = () => {
+    const d = getDesign();
+    const motion = document.documentElement.dataset.motion; // resolved: full | reduced
+    root.querySelectorAll('input[name="dp-theme"]').forEach((i) => (i.checked = i.value === d.theme));
+    root.querySelectorAll('input[name="dp-hero"]').forEach((i) => (i.checked = i.value === d.hero));
+    root.querySelectorAll('input[name="dp-motion"]').forEach((i) => (i.checked = i.value === motion));
+  };
+  sync();
+  document.addEventListener('awb:design', sync);
+
+  root.addEventListener('change', (e) => {
+    const t = e.target;
+    if (!(t instanceof HTMLInputElement)) return;
+    if (t.name === 'dp-theme') setDesign({ theme: t.value });
+    if (t.name === 'dp-hero') setDesign({ hero: t.value });
+    if (t.name === 'dp-motion') setDesign({ motion: t.value });
+  });
+</script>
